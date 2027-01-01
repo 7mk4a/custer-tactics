@@ -18,6 +18,7 @@ def page(one, name="index"):
     for f in used: h = h.replace("{{" + f + "}}", f"data:{'font/woff2' if f.endswith('woff2') else mimetypes.guess_type(f)[0] or 'image/webp'};base64," + base64.b64encode(open(f"{src}/{f}", "rb").read()).decode() if one else f)
     assert "{{" not in h; return h, used
 shutil.rmtree(f"{here}/public", ignore_errors=True); os.makedirs(f"{here}/public"); h, used = page(False); d, more = page(False, "demo")
+used.add("riot.txt")  # Riot checks that the site is ours with this file
 for f in used | more: shutil.copy(f"{src}/{f}", f"{here}/public/{f}")
 open(f"{here}/public/index.html", "w", encoding="utf-8").write(h); open(f"{here}/public/demo.html", "w", encoding="utf-8").write(d); open(f"{here}/preview.html", "w", encoding="utf-8").write(page(True)[0])
 print(sum(os.path.getsize(f"{here}/public/{f}") for f in os.listdir(f"{here}/public")) // 1024, "KB online,", os.path.getsize(f"{here}/preview.html") // 1024, "KB preview")
