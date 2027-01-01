@@ -11,6 +11,12 @@ pub fn stats(map: &str) -> Option<&'static Stats> { static S: OnceLock<Vec<Stats
 pub fn teams(map: &str) -> Vec<&'static Squad> { let all = stats(map).map_or(0, |s| s.maps); let mut v: Vec<&Squad> = squads().iter().filter(|s| s.map == map).collect(); v.sort_by_key(|s| { let often = s.played * 100 >= all * 12; (!often, -((s.won + 20) * 10000 / (s.played + 40))) }); v }
 fn same(a: &[usize; 5], b: &[usize; 5]) -> usize { a.iter().filter(|x| b.contains(x)).count() }
 pub fn known(map: &str, team: &[usize; 5]) -> Option<&'static Squad> { teams(map).into_iter().find(|s| same(&s.team, team) == 5) }
+/// Two mixes that work on any map, for when there's no pro team left to show.
+const GOOD: [[&str; 5]; 2] = [["Jett", "Sova", "Omen", "Killjoy", "Skye"], ["Raze", "Fade", "Clove", "Cypher", "KAY/O"]];
+/// Every team the button goes through on a map, in order, and whether pros played it: the pro teams first, then the good mixes.
+pub fn choices(map: &str) -> Vec<([usize; 5], bool)> { let a = agents(); let ids = |n: [&str; 5]| n.map(|n| a.iter().position(|a| a.name == n).unwrap()); let mut v: Vec<_> = teams(map).iter().map(|s| (s.team, true)).collect(); let (c, pro) = comp(map); if v.is_empty() && pro { v.push((ids(c), true)); } v.extend(GOOD.map(|g| (ids(g), false))); v }
+/// The team after this one. A team that isn't on the list starts at the top.
+pub fn next(map: &str, team: &[usize; 5]) -> ([usize; 5], bool) { let v = choices(map); let i = v.iter().position(|c| same(&c.0, team) == 5).map_or(0, |i| (i + 1) % v.len()); v[i] }
 /// For a team that is one agent away from a pro team that won at least half its maps: who to swap, and for whom.
 pub fn nearly(map: &str, team: &[usize; 5]) -> Option<(usize, usize, &'static Squad)> { let s = teams(map).into_iter().filter(|s| s.won * 2 >= s.played).find(|s| same(&s.team, team) == 4)?; Some((*team.iter().find(|x| !s.team.contains(x))?, *s.team.iter().find(|x| !team.contains(x))?, s)) }
 pub fn site(map: &str, site: &str) -> Option<(i32, i32)> { stats(map)?.sites.iter().find(|s| s.0 == site).map(|s| (s.1, s.2)) }
@@ -31,5 +37,6 @@ mod tests {
     #[test] fn every_site_has_an_after() { for m in maps() { for s in ["A", "B", "C"] { if m.node(&format!("{s} Site")).is_none() { continue; } let a = after(&m, s).unwrap_or_else(|| panic!("{} {s}", m.name)); let mut h: Vec<usize> = a.hold.iter().map(|h| h.0).collect(); h.sort(); h.dedup(); assert_eq!(h.len(), 5, "{} {s}", m.name); assert_ne!(a.meet[0], a.meet[1]); } } }
     #[test] fn the_numbers_add_up() { let mut n = 0; for m in maps() { let Some(s) = stats(&m.name) else { continue }; n += 1; let all: i32 = s.sites.iter().map(|x| x.1).sum(); assert!((99..=101).contains(&all)); for x in teams(&m.name) { assert!(x.won <= x.played && x.played <= s.maps); let mut t = x.team; t.sort(); assert!(t.windows(2).all(|w| w[0] != w[1])); } } assert_eq!(n, 8); }
     #[test] fn one_swap_is_found() { let a = agents(); let w = |n: [&str; 5]| n.map(|n| a.iter().position(|a| a.name == n).unwrap()); let (out, put, s) = nearly("Sunset", &w(["Neon", "Sova", "Omen", "Chamber", "Jett"])).unwrap(); assert_eq!((a[out].name, a[put].name, s.won), ("Jett", "Sage", 11)); assert!(known("Haven", &w(["Phoenix", "Cypher", "Omen", "Sova", "Neon"])).is_some()); assert!(nearly("Haven", &w(["Jett", "Breach", "Clove", "Sage", "Vyse"])).is_none()); }
+    #[test] fn the_button_goes_round() { for m in maps() { let v = choices(&m.name); let mut t = [29, 28, 27, 26, 25]; let mut seen = vec![]; for _ in 0..v.len() { t = next(&m.name, &t).0; assert!(!seen.contains(&t), "{}", m.name); seen.push(t); } assert!(seen.len() >= 2); assert_eq!(next(&m.name, &t).0, seen[0]); } assert_eq!(choices("Haven").len(), 7); assert!(choices("Split")[0].1 && !choices("Icebox")[0].1); }
     #[test] fn pros_weigh_in() { assert!(worth("Haven", true, "C") > worth("Haven", true, "B")); assert_eq!(worth("Icebox", true, "A"), 0); assert_eq!(favourite("Sunset"), Some("B")); }
 }
