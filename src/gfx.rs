@@ -29,6 +29,8 @@ struct Art { dir: std::path::PathBuf, names: Vec<(u16, String)>, faces: Vec<((u1
 #[derive(Clone, Copy, PartialEq)] struct Sheet(u16, i32, u8, bool, bool);
 static mut ART: Option<Art> = None;
 pub fn art_at(dir: std::path::PathBuf, names: Vec<(u16, String)>) { unsafe { ART = Some(Art { dir, names, faces: vec![], sheets: vec![], view: (Sheet(0, 0, 0, false, false), (0.0, 0.0, 0.0), vec![]) }); } }
+/// The small maps are only needed while one is being chosen.
+pub fn drop_thumbs() { unsafe { if let Some(a) = ART.as_mut() { a.faces.retain(|f| f.0.0 >= 100); } } }
 /// The close-up map is only needed while something plays.
 pub fn drop_closeups() { unsafe { if let Some(a) = ART.as_mut() { a.sheets.retain(|s| !s.0.4); a.view.2 = vec![]; a.view.1 = (0.0, 0.0, 0.0); } } }
 const ARGB: i32 = 0x26200A; const PARGB: i32 = 0xE200B;

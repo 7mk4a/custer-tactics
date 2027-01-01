@@ -2,7 +2,9 @@
 
 A playbook for VALORANT teams. Before each round it offers three plans for your map, side and agents, with a job and a route for all five players. You can build your own tactics, play them back step by step, and keep them private or make them public. After the game it helps you see why rounds were lost.
 
-One Windows 10/11 file of about 1.4 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
+Made by [Ahmed Wael](https://github.com/7mk4a) and [Claude](https://claude.ai). Free, open source, no ads, no account.
+
+One Windows 10/11 file of about 1.5 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
 
 **Status:** tested on Linux through Wine with simulated monitors and stand-in pictures. Not yet tested on Windows or with the game running.
 
@@ -73,11 +75,19 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 
 ## Limits
 - Drawing uses the processor, not the graphics card, and only while something moves. A still window or overlay uses none.
+- Memory: about 20 MB while it waits for the next round and up to about 34 MB while a plan is moving, measured through Wine at 1920x1080. Windows may show a different number.
 - It can't see the game, so it doesn't know who died or where. You mark that yourself.
 - It isn't approved by or affiliated with Riot Games. Riot asks for apps that serve players to be registered at developer.riotgames.com, so do that before publishing it.
 - It goes online only for the map and agent pictures, and for a community server if you add one.
 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 
+## Feedback and ideas
+Try it in your games and open an issue: what felt wrong, a plan that doesn't work, or a feature you want. New tactics for `src/tactics.txt` and pull requests are welcome.
+
 ## Build
 Needs Rust with the `x86_64-pc-windows-gnu` target and mingw-w64. Run `./build.sh`, `cargo test --lib` for the app tests, or `python3 test/server_test.py` for the server tests. Plans are in `src/tactics.txt`. MIT License.
+
+## Credits
+- **Ahmed Wael** ([7mk4a](https://github.com/7mk4a)): the idea, Coach Custer, direction and testing.
+- **Claude**, by Anthropic: code, tactics and design.
