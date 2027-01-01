@@ -1,0 +1,152 @@
+# agent|colour
+# slot (C Q E X)|name|what built-in plans call it|shape|look|stays. Sizes are metres: c circle, r length:width:gap in front, k cone length:angle, w wall through a point, W wall from a point, l path, x cross, p icon only.
+Astra|B98CFF
+C|Gravity Well|-|c:4.75|zone|-
+Q|Nova Pulse|-|c:4.75|zone|-
+E|Nebula|S|c:4.75|smoke|+
+X|Cosmic Divide|W|w:260|veil|+
+Breach|FF8A3C
+C|Aftershock|-|r:10:6|blast|-
+Q|Flashpoint|F|p|flash|-
+E|Fault Line|R|r:56:8:8|zone|-
+X|Rolling Thunder|-|r:32:18|blast|-
+Brimstone|FF9D52
+C|Stim Beacon|-|c:6|zone|-
+Q|Incendiary|M|c:4.5|fire|-
+E|Sky Smoke|S|c:4.15|smoke|+
+X|Orbital Strike|-|c:9|blast|-
+Chamber|E8C25A
+C|Trademark|T|c:10|trap|+
+Q|Headhunter|-|p|zone|-
+E|Rendezvous|-|c:18|trap|+
+X|Tour De Force|-|p|zone|-
+Clove|F58AD8
+C|Pick-me-up|-|p|zone|-
+Q|Meddle|-|c:4|zone|-
+E|Ruse|S|c:4|smoke|+
+X|Not Dead Yet|-|p|zone|-
+Cypher|D8E4F0
+C|Trapwire|T|w:15|wire|+
+Q|Cyber Cage|S|c:3.72|smoke|+
+E|Spycam|R|p|scan|+
+X|Neural Theft|-|p|scan|-
+Deadlock|7FD0FF
+C|Barrier Mesh|W|x:10|wire|+
+Q|Sonic Sensor|T|r:9:8|trap|+
+E|GravNet|-|c:6.5|zone|-
+X|Annihilation|-|l:40|blast|-
+Fade|8C96FF
+C|Prowler|-|l:15|scan|-
+Q|Seize|T|c:6.58|zone|-
+E|Haunt|R|c:30|scan|-
+X|Nightfall|-|r:40:20|zone|-
+Gekko|A8F04A
+C|Mosh Pit|M|c:6.2|fire|-
+Q|Wingman|-|l:15|scan|-
+E|Dizzy|F|p|flash|-
+X|Thrash|-|c:5|zone|-
+Harbor|3FD9C2
+C|Storm Surge|F|c:6|zone|-
+Q|High Tide|W|W:60|veil|+
+E|Cove|S|c:4.6|smoke|+
+X|Reckoning|-|r:34:21:8|zone|-
+Hush|F25BD0
+C|Flow|-|l:10|zone|-
+Q|Flashbulb|F|p|flash|-
+E|Displacement|-|c:5|zone|-
+X|Suspension|-|c:6|zone|-
+Iso|A070FF
+C|Contingency|W|r:27.5:5:5|veil|-
+Q|Undercut|-|r:34.9:6|zone|-
+E|Double Tap|-|p|zone|-
+X|Kill Contract|-|r:36:15|blast|-
+Jett|8FE3FF
+C|Cloudburst|S|c:3.35|smoke|-
+Q|Updraft|-|p|zone|-
+E|Tailwind|-|l:11|zone|-
+X|Blade Storm|-|p|zone|-
+KAY/O|5FC8FF
+C|FRAG/ment|M|c:4|blast|-
+Q|FLASH/drive|F|p|flash|-
+E|ZERO/point|R|c:15|scan|-
+X|NULL/cmd|-|c:42.5|scan|-
+Killjoy|FFE14A
+C|Nanoswarm|M|c:4.5|fire|+
+Q|Alarmbot|T|c:5.5|trap|+
+E|Turret|R|k:40:100|scan|+
+X|Lockdown|-|c:32.5|zone|-
+Miks|FF7AB8
+C|M-pulse|F|c:5.5|zone|-
+Q|Harmonize|-|p|zone|-
+E|Waveform|S|c:4.72|smoke|+
+X|Bassquake|-|k:40:60|blast|-
+Neon|5AB6FF
+C|Fast Lane|W|r:46.5:3.5|lane|-
+Q|Relay Bolt|F|c:5|zone|-
+E|High Gear|-|l:7|zone|-
+X|Overdrive|-|p|zone|-
+Omen|8E86FF
+C|Shrouded Step|-|l:15|zone|-
+Q|Paranoia|F|r:25:8.6|veil|-
+E|Dark Cover|S|c:4.1|smoke|+
+X|From the Shadows|-|p|zone|-
+Phoenix|FFA238
+C|Blaze|W|W:21|flame|-
+Q|Hot Hands|M|c:4.5|fire|-
+E|Curveball|F|p|flash|-
+X|Run it Back|-|p|zone|-
+Raze|FFB02E
+C|Boom Bot|R|l:15|blast|-
+Q|Blast Pack|-|c:5|blast|-
+E|Paint Shells|M|c:5.5|blast|-
+X|Showstopper|-|c:7|blast|-
+Reyna|D46BFF
+C|Leer|F|p|flash|-
+Q|Devour|-|p|zone|-
+E|Dismiss|-|p|zone|-
+X|Empress|-|p|zone|-
+Sage|6FF0DC
+C|Barrier Orb|W|w:10.4|ice|+
+Q|Slow Orb|T|c:4.6|zone|-
+E|Healing Orb|-|p|zone|-
+X|Resurrection|-|p|zone|-
+Skye|86E37A
+C|Regrowth|-|c:18|zone|-
+Q|Trailblazer|R|c:3.5|scan|-
+E|Guiding Light|F|p|flash|-
+X|Seekers|-|p|scan|-
+Sova|62B6FF
+C|Owl Drone|-|p|scan|-
+Q|Shock Bolt|M|c:4|blast|-
+E|Recon Bolt|R|c:30|scan|-
+X|Hunter's Fury|-|r:66:3.52|blast|-
+Tejo|FFB347
+C|Stealth Drone|R|c:16|scan|-
+Q|Special Delivery|F|c:5.25|zone|-
+E|Guided Salvo|M|c:4.5|blast|-
+X|Armageddon|-|r:32:12|blast|-
+Veto|54E0E8
+C|Crosscut|-|c:30|trap|+
+Q|Chokehold|T|c:6.58|trap|+
+E|Interceptor|-|c:18|trap|+
+X|Evolution|-|p|zone|-
+Viper|5FE36A
+C|Snake Bite|M|c:4.5|fire|-
+Q|Poison Cloud|S|c:4.5|smoke|+
+E|Toxic Screen|W|W:60|veil|+
+X|Viper's Pit|-|c:9|smoke|+
+Vyse|B58CFF
+C|Razorvine|T|c:6.25|trap|+
+Q|Shear|W|w:12|wire|+
+E|Arc Rose|F|p|flash|+
+X|Steel Garden|-|c:28|zone|-
+Waylay|FFD27A
+C|Saturate|F|c:6|zone|-
+Q|Lightspeed|-|l:9|zone|-
+E|Refract|-|p|zone|+
+X|Convergent Paths|-|r:36:13.5:3|zone|-
+Yoru|4F7BFF
+C|FAKEOUT|-|l:12|zone|-
+Q|BLINDSIDE|F|p|flash|-
+E|GATECRASH|-|c:4|trap|+
+X|DIMENSIONAL DRIFT|-|p|zone|-

@@ -1,0 +1,6 @@
+target/
+*.exe
+*.zip
+__pycache__/
+community.txt
+test/h.sh

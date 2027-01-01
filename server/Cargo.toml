@@ -1,0 +1,14 @@
+[package]
+name = "custer-community"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+custer-tactics = { path = ".." }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "unwind"
+strip = true

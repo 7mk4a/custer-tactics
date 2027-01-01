@@ -1,0 +1,546 @@
+T|Abyss|A|A|A main hit with Bridge|Two angles on A at once, then hold from Main.
+E|A Main>A Site|Go first through Main behind the recon and clear close left.
+I|A Lobby>A Main|Scan site, then flash for the entry. Trade the first fight.
+C|A Lobby>A Main|Smoke A Tower and A Link before anyone crosses.
+S|Mid Bottom|Watch Mid for the flank. Join late, after the plant.
+X|A Main>A Bridge>A Site|Come from Bridge two seconds after the entry. Watch the edge.
+T|Abyss|A|A|Mid take into A split|Win Mid first, then squeeze A from Link and Main.
+E|Mid Bottom>Mid Library>Mid Top>A Link|Take Mid Top with your controller, then hit A from Link.
+I|A Lobby>A Main|Hold Main quietly. Use recon when Mid is won.
+C|Mid Bottom>Mid Library|Smoke Mid Top, then A Tower for the hit.
+S|B Lobby|Make noise near B, then hold the flank.
+X|A Main>A Site|Walk out of Main when Link makes contact.
+T|Abyss|A|B|B main and Nest pinch|Cut Tower off and take B from two sides.
+E|B Main>B Site|Entry through Main as the smokes land.
+I|B Lobby>B Main|Clear close Main, then flash over the site.
+C|B Lobby>B Main|Smoke B Tower and B Link.
+S|Mid Bottom>Mid Bend|Hold Mid Bend so nobody cuts behind the push.
+X|B Nest>B Danger>B Site|Take Danger while Main makes noise. Mind the drop.
+T|Abyss|A|Mid|Slow default, decide late|Take space everywhere, hit the weaker site at 40 seconds.
+E|Mid Bottom>Mid Catwalk|Take Catwalk with help. Don't peek alone.
+I|Mid Bottom>Mid Library|Recon Library, then call what you see.
+C|A Lobby>A Main|Hold Main. Save two smokes for the final hit.
+S|B Lobby>B Main|Lock B Main so they can't push.
+X|Mid Bend|Play off the Mid pair and trade them.
+T|Abyss|D|Mid|2-1-2 with Mid denied|Keep Mid expensive and rotate through Top.
+E|Mid Top>Mid Library|Fight for Library early with flash help, then fall back.
+I|Mid Top|Scan Mid Bottom early. Help the side that gets hit.
+C|B Tower>B Site|Smoke B Main when they commit.
+S|A Site|Trap Main and Bridge. Stay alive and call.
+X|A Link|Play Link between A and Mid. Rotate on contact.
+T|Abyss|D|A|A stack, quick retake B|Gamble on A after they showed it.
+E|A Site|Take the first fight in Main, then drop back.
+I|A Security|Delay the plant and set up the retake.
+C|A Tower|Smoke Main late, when footsteps are close.
+S|B Site|Trap B Main and play for time. Don't duel.
+X|A Link>A Site|Crossfire with the site player.
+T|Abyss|D|B|B push for space|Take B Main early and squeeze them.
+E|B Site>B Main|Push Main behind a flash. Stop at Lobby.
+I|B Site|Flash the push, then hold the cross.
+C|B Tower|Smoke the far end of Main during the push.
+S|A Site|Hold A alone with traps. Call early.
+X|Mid Top|Hold Mid Top and stay ready for A.
+T|Bind|A|A|Short and Bath split|Two doors into A at the same moment.
+E|A Lobby>A Bath>A Site|Break out of Bath as Short makes contact.
+I|A Lobby>A Short|Clear Short and flash over site.
+C|Cave>A Link>A Short|Smoke Lamps and A Tower.
+S|B Fountain|Show one sound at B Long, then watch the flank.
+X|A Lobby>A Short>A Site|Trade the initiator and plant for Short.
+T|Bind|A|B|Window and Long split|Open B from Window and Garden together.
+E|B Link>B Short>B Window>B Site|Jump out of Window after the flash.
+I|B Fountain>B Long|Clear Long and Garden, flash on contact.
+C|B Fountain>B Long|Smoke B Elbow and B Hall.
+S|A Lobby|Hold A Lobby so nobody flanks. Join after the plant.
+X|B Long>B Garden>B Site|Walk up Garden while Window opens.
+T|Bind|A|B|Fake A, finish B|Sell A with two players, hit B through Long.
+E|B Fountain>B Long>B Garden>B Site|Wait at Long. Go when they rotate.
+I|A Lobby>A Short|Use one ability loudly on A, then rotate back.
+C|B Fountain>B Long|Save smokes for B Elbow and B Hall.
+S|A Lobby|Keep making noise on A, then catch the rotation.
+X|B Link>B Short|Hold Short so Window stays busy.
+T|Bind|A|A|Fast Short rush|Five through Short before they settle. Good on a save round.
+E|Cave>A Link>A Short>A Site|First in. Don't stop in the choke.
+I|Cave>A Link>A Short|Flash high over site on the way.
+C|Cave>A Link>A Short|One smoke on Lamps. Keep moving.
+S|Cave>A Link>A Short|Last in. Watch behind.
+X|Cave>A Link>A Short>A Site|Stay close and trade the entry.
+T|Bind|D|A|A aggression through Bath|Fight for Bath, then fall back to a crossfire.
+E|A Site>A Bath|Take Bath early with a flash, then leave.
+I|A Site|Flash Bath, then watch Short.
+C|A Lamps|Smoke Short when they stack up.
+S|B Site|Trap Window and Garden. Play for time.
+X|B Garden|Hold Long from Garden. Fall back to site.
+T|Bind|D|B|2-3 with B heavy|Strong B, quick retake on A.
+E|B Site|Hold Window from site with a crossfire.
+I|B Garden|Scan Long early, then drop back.
+C|B Hall|Smoke Long on the push. Ready to rotate.
+S|A Site|Trap Short and Bath. Call numbers.
+X|A Lamps|Anchor Lamps and delay until help comes.
+T|Bind|D|B|Play for the retake|Give sites up cheaply, win with five players.
+E|B Hall|Stay alive. First in on the retake.
+I|Def|Keep every ability for the retake.
+C|A Tower|Save smokes to cut their post-plant angles.
+S|A Site|Trap, call, leave.
+X|B Site|One shot, then fall back to Hall.
+T|Corrode|A|A|Mid first, then A pinch|Win Mid Stairs, then hit A from Link and Main.
+E|Mid Bottom>Mid Stairs>A Link>A Site|Take Stairs with help, then open A from Link.
+I|Mid Bottom>Mid Stairs|Clear Top with recon, then flash Link.
+C|Mid Bottom|Smoke Mid Top, then A Crane for the hit.
+S|B Lobby|Hold B Lobby and listen for the flank.
+X|A Lobby>A Main>A Yard>A Site|Wait in Main. Go when Link makes contact.
+T|Corrode|A|B|Mid pressure into B|Make them fear Mid, then take B from two sides.
+E|B Lobby>B Main>B Site|Go in when Link is smoked.
+I|B Lobby>B Main|Clear Main, flash over site.
+C|B Lobby|Smoke B Tower and B Link.
+S|A Lobby|Hold A Lobby. Show presence once.
+X|Mid Bottom>Mid Stairs|Keep Mid Top busy so B stays thin.
+T|Corrode|A|A|A Main with Elbow wrap|Flood Main and wrap Elbow.
+E|A Lobby>A Main>A Yard>A Site|Clear Yard first, then site.
+I|A Lobby>A Main|Recon site, flash Yard.
+C|A Lobby>A Main|Smoke A Link and A Crane.
+S|Mid Bottom|Hold Mid Bottom against the flank.
+X|A Main>A Pocket>A Elbow>A Site|Wrap Elbow while Yard takes the fight.
+T|Corrode|A|Mid|Patient default|Two Mid, one each side, decide at 40 seconds.
+E|Mid Bottom|Look for one safe pick, always with a partner.
+I|Mid Bottom>Mid Stairs|Scan Top and call numbers.
+C|B Lobby>B Main|Hold Main. Keep two smokes.
+S|A Lobby|Lock the A side behind you.
+X|A Lobby>A Main|Pressure Main without crossing.
+T|Corrode|D|Mid|Mid anchor, 2-1-2|Mid connects both sites. Don't lose it for free.
+E|Mid Top|Fight early on Stairs with a flash, then drop to Window.
+I|Mid Window|Scan Bottom early. Rotate first.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Main and Yard.
+X|A Link|Crossfire with A and watch Mid.
+T|Corrode|D|B|B heavy with A traps|Three players near B, traps buy time on A.
+E|B Site|Take one fight in Main, then reset.
+I|B Tower|Flash Main for the site player.
+C|B Link|Smoke Main. Cover Mid from Link.
+S|A Site|Trap Yard and Elbow. Play back.
+X|Mid Window|Hold Mid long. Call pushes.
+T|Corrode|D|A|Early A Main info|Take info in A Main, leave before the trade.
+E|A Yard>A Main|Push Main with the flash, then back out.
+I|A Site|Flash Main, then watch Elbow.
+C|A Crane|Smoke Main when they regroup.
+S|B Site|Trap Main and Link. Stay alive.
+X|Mid Top|Hold Stairs so A isn't cut off.
+T|Haven|A|C|C Long and Garage split|Garage opens C from behind the site player.
+E|C Lobby>C Long>C Site|Take Long behind the flash.
+I|C Lobby>C Long|Scan site, flash Long.
+C|C Lobby|Smoke C Link and C Window.
+S|A Lobby|Hold A Lobby. Show noise once.
+X|Mid Window>Mid Courtyard>Mid Doors>C Garage|Clear Garage, then pinch C Window.
+T|Haven|A|A|A Long and Sewer hit|Long takes eyes, Sewer takes the site.
+E|A Garden>A Lobby>A Sewer>A Site|Come out of Sewer as Long makes contact.
+I|A Lobby>A Long|Clear Long and flash site.
+C|A Garden>A Lobby|Smoke A Tower and A Link.
+S|Mid Window|Watch Mid for the flank.
+X|A Lobby>A Long>A Site|Trade Long and plant for Long.
+T|Haven|A|B|B through Mid, surprise|They watch A and C. Go B fast.
+E|Mid Window>Mid Courtyard>B Site|Straight in after the smoke lands.
+I|Mid Window>Mid Courtyard|Flash over site on the go.
+C|Mid Window|Smoke B Back, then block A Link.
+S|C Lobby|Hold C Lobby against the push.
+X|Mid Courtyard>Mid Doors>C Garage|Cut Garage so C can't help.
+T|Haven|A|Mid|Three lane default|Press A, Mid and C, hit where one is alone.
+E|A Lobby>A Long|Pressure Long with a partner nearby.
+I|Mid Window>Mid Courtyard|Recon Mid and call who rotates.
+C|C Lobby|Hold C. Save smokes for the call.
+S|A Lobby|Lock Sewer behind Long.
+X|C Lobby>C Long|Show on Long, don't commit.
+T|Haven|D|Mid|Garage control, 2-1-2|Hold Garage early and rotate fast.
+E|C Window>C Garage|Fight Garage early with a flash, then leave.
+I|B Site|Scan Courtyard. First to rotate.
+C|C Site|Smoke Long on contact.
+S|A Site|Trap Sewer, watch Long.
+X|A Link|Float between A and B.
+T|Haven|D|C|C stack with A traps|Three near C after they showed it.
+E|C Site>C Long|Push Long once, then back to site.
+I|C Link|Flash Long for the site player.
+C|C Window|Smoke Long. Cover Garage.
+S|A Site|Trap Long and Sewer. Play for time.
+X|B Site|Hold B and call Mid.
+T|Haven|D|A|A heavy, retake C|Win the Long fight, give C and retake.
+E|A Site>A Long|Peek Long with flash support, then reset.
+I|A Tower|Flash Long, then scan Sewer.
+C|A Link|Smoke Long. Rotate to B first.
+S|C Site|Trap Long and Window. Leave alive.
+X|B Back|Hold B from Back. Help the retake.
+T|Lotus|A|A|A split through Tree|Main and Tree at once. Cut A Link.
+E|A Lobby>A Root>A Main>A Site|Entry from Main after the recon.
+I|A Lobby>A Root>A Main|Scan site and flash Main.
+C|A Lobby>A Root|Smoke A Link and A Top.
+S|B Pillars|Hold Pillars against the flank.
+X|A Lobby>A Rubble>A Door>A Tree>A Site|Turn the door early, then wrap Tree.
+T|Lotus|A|C|C Main wave|Three sites spread them thin. Go C with numbers.
+E|C Lobby>C Mound>C Main>C Site|Clear Mound first, then site.
+I|C Lobby>C Mound>C Main|Flash Main and scan the site.
+C|C Lobby>C Mound|Smoke C Hall and C Waterfall.
+S|A Lobby|Hold A Lobby. Show once.
+X|C Main>C Bend>C Site|Wrap Bend while site is busy.
+T|Lotus|A|B|B fast with both links cut|B is small. Smoke both links and go.
+E|B Pillars>B Main>B Site|Straight to site behind the flash.
+I|B Pillars>B Main|Flash over B, then watch Upper.
+C|B Pillars|Smoke A Link and C Link.
+S|C Lobby>C Mound|Hold Mound so C can't flank.
+X|A Lobby>A Root|Make noise at A, then hold Root.
+T|Lotus|A|A|C pressure, finish A|Take C Mound loudly, then go A.
+E|A Lobby>A Rubble>A Door>A Tree>A Site|Wait at Rubble. Go on the call.
+I|C Lobby>C Mound|Spend one ability at C, then rotate.
+C|A Lobby>A Root|Save smokes for A Link and A Top.
+S|C Lobby>C Mound|Keep C honest and catch the rotation.
+X|A Lobby>A Root>A Main|Hold Main, trade the entry.
+T|Lotus|D|A|A Rubble fight, C traps|Win space on A, slow C down.
+E|A Tree>A Door>A Rubble|Fight Rubble early with a flash, then leave.
+I|A Site|Flash Tree, then watch Main.
+C|B Site|Smoke B Main or A Main on the call.
+S|C Site|Trap Main and Mound. Play back.
+X|C Link|Hold Link and help B or C.
+T|Lotus|D|C|Mound control|Deny Mound so C is never free.
+E|C Site>C Main>C Mound|Take Mound with a flash, then drop.
+I|C Site|Flash Main for the push.
+C|C Waterfall|Smoke C Main when they regroup.
+S|A Site|Trap Tree and Main.
+X|B Site|Hold B and listen to the doors.
+T|Lotus|D|B|Flexible three with fast links|Nobody over-rotates. Move one at a time.
+E|A Site|Play close with an escape to Stairs.
+I|B Upper|Float. Use recon on the first sound.
+C|B Site|Smoke B Main on contact.
+S|C Site|Trap Main. Call numbers early.
+X|A Link|Watch A Main and B together.
+T|Summit|A|B|Mid first, then B split|The pattern guides agree on: Mid, then B Link and Main.
+E|Mid Tiles>Mid Fountain>Mid Bottom>B Link>B Site|Take Fountain with help, then hit B from Link.
+I|Mid Tiles>Mid Fountain|Scan Mid Bottom, flash for the entry.
+C|B Lobby|Smoke B Tower and Mid Window.
+S|A Lobby|Hold A Lobby. Drop the B Wall after the plant if you can.
+X|B Lobby>B Main>B Site|Wait in Main. Go when Link makes contact.
+T|Summit|A|A|A split through Bend|Bend and Main together on the small site.
+E|A Lobby>A Main>A Site|Entry from Main behind the flash.
+I|A Lobby>A Main|Clear close Main, flash over site.
+C|A Lobby|Smoke A Garden and A Hall.
+S|B Lobby|Hold B Lobby against the push.
+X|Mid Top>Mid Fountain>Mid Bend>A Link>A Garden|Come through Link and drop the A Wall on entry.
+T|Summit|A|A|Fast A with utility|A is small. Hit it quickly and plant.
+E|A Lobby>A Main>A Site|First in. Clear the corner with an ability.
+I|A Lobby>A Main|Use everything on the entry.
+C|A Lobby>A Main|Smoke A Garden and A Link.
+S|Mid Top|Watch Mid Top for the flank.
+X|A Lobby>A Main>A Garden|Take Garden and cut the rotation.
+T|Summit|A|Mid|Fountain default|Own Fountain, threaten both, decide late.
+E|Mid Top>Mid Fountain|Take Fountain with your initiator.
+I|Mid Tiles>Mid Fountain|Recon Bend and Bottom.
+C|B Lobby>B Main|Hold Main. Keep smokes.
+S|A Lobby|Lock A Main behind the team.
+X|Mid Fountain>Mid Bend|Hold Bend and listen to Link.
+T|Summit|D|Mid|One Mid, two around B|Always keep eyes on Mid. Walls only with information.
+E|Mid Window>Mid Bottom|Fight for Bottom early, then back to Window.
+I|B Link|Scan Fountain. Help Mid or B.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Main. Save the A Wall for a real push.
+X|A Link|Watch Bend and support A.
+T|Summit|D|B|B Wall delay|Let them commit, drop the B Wall, retake together.
+E|B Tower|Hold Tower. First in on the retake.
+I|B Trophy|Keep a flash for the retake.
+C|B Link|Smoke Main. Cover Mid Bottom.
+S|A Site|Trap Main and hold alone.
+X|Mid Window|Anchor Mid long. Call everything.
+T|Summit|D|A|A crossfire, Mid safe|Three can see A Main. Mid plays back.
+E|A Garden|Crossfire Main from Garden.
+I|A Site|Flash Main when they step out.
+C|A Hall|Smoke Main late, then rotate if quiet.
+S|B Site|Trap Main and Link.
+X|Mid Window|Hold Mid without peeking.
+T|Sunset|A|B|Courtyard, then B from Market|Mid opens Market. Hit B from both doors.
+E|Mid Bottom>Mid Courtyard>B Market>B Site|Take Courtyard with help, then break into B.
+I|Mid Bottom>Mid Courtyard|Recon Top, flash Market.
+C|Mid Bottom|Smoke Mid Top, then B Boba.
+S|A Lobby|Hold A Lobby against the flank.
+X|B Lobby>B Main>B Site|Wait in Main and go on Market contact.
+T|Sunset|A|A|A Main with Elbow|Main and Elbow together, two smokes deep.
+E|A Lobby>A Main>A Site|Entry Main behind the flash.
+I|A Lobby>A Main|Clear the choke with recon, then flash the exit.
+C|A Lobby|Smoke A Link and A Alley.
+S|Mid Tiles|Hold Tiles so Mid can't flank.
+X|A Main>A Elbow>A Site|Take Elbow at the same moment.
+T|Sunset|A|B|Fast B|B is small. Arrive with utility, plant, hold Main.
+E|B Lobby>B Main>B Site|First in behind the flash.
+I|B Lobby>B Main|Flash the site, then watch Market.
+C|B Lobby|Smoke B Market and B Boba.
+S|Mid Bottom|Hold Mid Bottom for the flank.
+X|B Lobby>B Main>B Site|Trade the entry and plant.
+T|Sunset|A|Mid|Two Mid default|Two into Mid, decide around 35 seconds.
+E|Mid Bottom>Mid Courtyard|Fight Courtyard with your initiator.
+I|Mid Bottom>Mid Tiles|Scan Courtyard, call the weak site.
+C|B Lobby|Smoke Mid Top early. Save two.
+S|A Lobby|Lock A Main.
+X|B Lobby>B Main|Show in Main, don't cross.
+T|Sunset|D|Mid|Courtyard denied|Make them pay for Mid, then fall to sites.
+E|Mid Top>Mid Courtyard|Fight Courtyard early with a flash.
+I|Mid Top|Scan Mid Bottom. Rotate first.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Main and Elbow.
+X|B Market|Hold Market and protect the link.
+T|Sunset|D|B|B crossfire|Two on B, Market closed, A plays for time.
+E|B Site|Crossfire Main with Market.
+I|B Boba|Flash Main, then watch Market.
+C|B Market|Smoke Main. Hold the door.
+S|A Site|Trap Elbow. Stay alive.
+X|Mid Top|Hold Mid long and call.
+T|Sunset|D|A|A Main push|Take A Main early for space and info.
+E|A Site>A Main|Push Main on the flash, then leave.
+I|A Site|Flash Main, then watch Elbow.
+C|A Link|Smoke the far side of Main.
+S|B Site|Trap Main and Market.
+X|Mid Top|Hold Mid so Link stays safe.
+T|Ascent|A|A|A Main with Tree split|Main pulls eyes, Tree opens the site.
+E|A Lobby>A Main>A Site|Entry from Main once Tree makes contact.
+I|A Lobby>A Main|Scan site, then flash Main.
+C|A Lobby|Smoke A Tree and A Rafters.
+S|B Lobby|Hold B Lobby against the flank.
+X|Mid Top>Mid Catwalk>Mid Cubby>A Tree|Take Catwalk quietly, then step into Tree.
+T|Ascent|A|B|Market and Main pinch|Win Mid, then open B from Market.
+E|Mid Top>Mid Courtyard>Mid Bottom>Mid Market>B Site|Take Market with help, then hit site from behind.
+I|Mid Top>Mid Courtyard|Recon Mid Bottom, flash Market.
+C|B Lobby|Smoke Mid Market late and B Boat House.
+S|A Lobby|Hold A Lobby. Show noise once.
+X|B Lobby>B Main>B Site|Wait in Main. Go on Market contact.
+T|Ascent|A|B|Fast B Main|Smoke, flash, run. Plant before they rotate.
+E|B Lobby>B Main>B Site|First in behind the flash.
+I|B Lobby>B Main|Flash over site and clear Boat House.
+C|B Lobby|Smoke Mid Market and the back of B Site.
+S|Mid Top|Watch Mid Top for the flank.
+X|B Lobby>B Main>B Site|Trade the entry and plant.
+T|Ascent|A|Mid|Mid default|Own Courtyard, then choose at 40 seconds.
+E|Mid Top>Mid Courtyard|Fight for Courtyard with your initiator.
+I|Mid Top>Mid Catwalk|Scan Mid Bottom and call numbers.
+C|B Lobby>B Main|Hold Main. Save two smokes.
+S|A Lobby>A Main|Lock A Main.
+X|B Lobby>Mid Link|Hold Link and trade Mid.
+T|Ascent|D|Mid|Mid control, 2-1-2|Deny Courtyard so neither site is split.
+E|Mid Market>Mid Bottom|Fight Mid Bottom early with a flash, then leave.
+I|Mid Pizza|Scan Courtyard early. Rotate first.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Main and Tree.
+X|A Garden|Hold Tree and help A.
+T|Ascent|D|A|A Main fight, B traps|Take Main space early, slow B down.
+E|A Site>A Main|Push Main on the flash, then back to site.
+I|A Site|Flash Main, then watch Tree.
+C|A Rafters|Smoke Main when they regroup.
+S|B Site|Trap Main. Play from Boat House.
+X|Mid Market|Hold Market and call Mid.
+T|Ascent|D|B|B stack, retake A|Three near B after they showed it.
+E|B Site|Take one fight in Main, then reset.
+I|B Boat House|Flash Main for the site player.
+C|Mid Market|Smoke B Main. Hold the Market door.
+S|A Site|Trap Tree and Main. Leave alive.
+X|A Garden|Delay A and lead the retake.
+T|Split|A|A|Ramps and Main split|Take Ramps first so Tower can't hold you.
+E|A Lobby>A Main>A Site|Entry Main when Ramps is ours.
+I|A Lobby>A Main|Scan site, flash Main.
+C|A Lobby|Smoke A Tower and A Screens.
+S|B Lobby|Hold B Lobby for the flank.
+X|A Lobby>A Sewer>A Ramps>A Tower|Clear Ramps and push Tower.
+T|Split|A|B|B split through Mail|Mail opens Tower, Garage opens site.
+E|B Lobby>B Garage>B Site|Break out of Garage on Mail contact.
+I|B Lobby>B Garage|Flash Garage door, scan site.
+C|B Lobby>B Link|Smoke B Tower and B Alley.
+S|A Lobby|Lock A Main behind the team.
+X|Mid Bottom>Mid Top>Mid Mail>B Tower|Take Mail, then Tower.
+T|Split|A|A|Vent surprise|Show Main, come out of Vent.
+E|Mid Bottom>Mid Top>Mid Vent>A Ramps>A Tower|Go through Vent when Main gets loud.
+I|A Lobby>A Main|Flash Main to pull them forward.
+C|Mid Bottom|Smoke Mid Mail, then A Screens.
+S|B Lobby|Hold B Lobby. Show once.
+X|A Lobby>A Main>A Site|Walk in once Tower turns away.
+T|Split|A|Mid|Mid first default|Everything on Split starts in Mid.
+E|Mid Bottom>Mid Top|Take Top with help. Trade fast.
+I|Mid Bottom|Scan Mid Top, then flash for the entry.
+C|B Lobby>B Link|Smoke Mid Mail. Save two.
+S|A Lobby>A Main|Lock A Main.
+X|B Lobby>B Garage|Press Garage without crossing.
+T|Split|D|Mid|Hold Mid high|Mail and Vent decide the map.
+E|Mid Mail>Mid Top|Fight Top once with a flash, then back.
+I|Mid Vent|Scan Mid Bottom. Help either side.
+C|B Rafters|Smoke B Garage on contact.
+S|A Site|Trap Main and Ramps.
+X|A Tower|Hold Ramps from Tower.
+T|Split|D|B|B Tower fortress|Keep Tower and B is never lost.
+E|B Site|Fight Garage once, then fall to Back.
+I|B Tower|Flash Garage from above.
+C|B Alley|Smoke Garage late.
+S|A Site|Trap Main. Play for time.
+X|Mid Mail|Hold Mail and cover Tower.
+T|Split|D|A|A Ramps push|Win Ramps early and they can't split A.
+E|A Tower>A Ramps|Push Ramps with the flash, then hold.
+I|A Rafters|Flash Ramps, then Main.
+C|A Screens|Smoke A Main when they stack.
+S|B Site|Trap Garage and Back.
+X|Mid Vent|Hold Vent and call Mid.
+T|Breeze|A|A|Shop and Hall split|Hall cuts the site off, Shop takes it.
+E|A Lobby>A Shop>A Site|Run in behind the wall or smokes.
+I|A Lobby>A Shop|Scan site, flash Pyramids.
+C|A Lobby|Smoke A Bridge and A Pyramids.
+S|Mid Bottom|Hold Mid Bottom against the flank.
+X|A Lobby>A Shop>Mid Hall>Mid Wood Doors|Take Hall, then cut the rotation.
+T|Breeze|A|B|B Main with Elbow|Two long roads into B at once.
+E|B Window>B Main>B Site|Entry from Main behind cover.
+I|B Window>B Main|Scan site and flash Main.
+C|B Window|Smoke B Tunnel and B Back.
+S|A Lobby|Hold A Lobby. Long sight, stay safe.
+X|Mid Bottom>Mid Cannon>B Elbow>B Site|Arrive from Elbow two seconds later.
+T|Breeze|A|Mid|Mid to anywhere|Take Top with numbers, then split a site.
+E|Mid Bottom>Mid Pillar>Mid Top|Take Pillar, then Top with your trade.
+I|Mid Bottom>Mid Pillar|Recon Top, flash Nest.
+C|Mid Bottom|Smoke Mid Nest and B Tunnel.
+S|B Window|Lock B Main.
+X|A Lobby>A Shop|Press Shop and listen.
+T|Breeze|A|A|Fast A before the cross|Get to site while they're still walking.
+E|A Lobby>A Shop>A Site|Sprint. Clear the first box only.
+I|A Lobby>A Shop>A Site|Use everything on the entry.
+C|A Lobby>A Shop|Smoke A Bridge and keep moving.
+S|Mid Bottom|Watch Mid for the flank.
+X|A Lobby>A Shop>A Pyramids|Take Pyramids and hold Bridge.
+T|Breeze|D|Mid|Operator Mid, 2-1-2|Long sightlines favour a patient Mid.
+E|Mid Nest>Mid Top|Hold Top long. Never repeek.
+I|B Tunnel|Scan Elbow. Rotate first.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Shop and Hall.
+X|A Bridge|Cover A and the Wood Doors.
+T|Breeze|D|B|B heavy, A delayed|Three near B, traps slow A.
+E|B Site|Fight Main once, then to Back.
+I|B Wall|Flash Main for the site player.
+C|B Tunnel|Smoke B Main. Cover Elbow.
+S|A Site|Trap Shop. Save yourself.
+X|Mid Top|Hold Mid and call.
+T|Breeze|D|A|A retake setup|Give A cheaply, return with five.
+E|A Bridge|Stay alive. Lead the retake.
+I|A Ramp|Keep a flash for the retake.
+C|Mid Nest|Save smokes for Shop and Pyramids.
+S|B Site|Trap Main and Elbow.
+X|Mid Top|Watch Mid and join late.
+T|Fracture|A|A|Both sides of A|Main and Drop at the same time.
+E|A Hall>A Main>A Site|Entry Main when Drop makes contact.
+I|A Hall>A Door|Scan site, flash Main.
+C|A Hall|Smoke A Link and A Rope.
+S|B Tree|Hold Tree against the flank.
+X|A Hall>A Main>A Site>A Drop|Push through to Drop and cut the retake.
+T|Fracture|A|B|B Main and Arcade|They can't look both ways.
+E|B Tree>B Main>B Site|Go in when Arcade is loud.
+I|B Tree>B Main|Flash over site, scan Tower.
+C|B Tree|Smoke B Tower and B Generator.
+S|A Hall|Lock A Hall.
+X|B Tree>B Tunnel>B Generator|Take Generator and block the rotation.
+T|Fracture|A|A|Rope fast|Rope cuts defenders in half.
+E|A Hall>A Door>A Rope>A Site|Through Rope behind the flash.
+I|A Hall>A Door|Flash Rope, then site.
+C|A Hall|Smoke A Link and A Drop.
+S|B Tree|Watch Tree for the flank.
+X|A Hall>A Main>A Site|Trade from Main.
+T|Fracture|A|B|Canteen default|Take Canteen, threaten both links.
+E|B Tree>B Tunnel>B Canteen|Take Canteen with your initiator.
+I|B Tree>B Tunnel|Recon Canteen and call.
+C|B Tree>B Main|Hold Main. Save smokes.
+S|A Hall|Lock Hall and Door.
+X|A Hall>A Main|Press A Main without crossing.
+T|Fracture|D|Mid|Links first|Hold both links and retake quickly.
+E|A Link|Fight Rope once, then back to Link.
+I|B Link|Scan Canteen. First to rotate.
+C|B Generator|Smoke B Main on contact.
+S|A Site|Trap Main and Drop.
+X|B Arcade|Watch Arcade and the far side.
+T|Fracture|D|A|A crossfire|Three watch A, B plays for time.
+E|A Site|Crossfire Main with Drop.
+I|A Drop|Flash Main. Watch Dish.
+C|A Link|Smoke Rope and Main late.
+S|B Site|Trap Main and Tower.
+X|B Link|Hold Canteen and call.
+T|Fracture|D|B|B Tower hold|Tower sees everything. Protect it.
+E|B Tower|Hold Main from above.
+I|B Site|Flash Main, then watch Arcade.
+C|B Generator|Smoke Main. Cover Tunnel.
+S|A Site|Trap Main and Door.
+X|A Link|Anchor Link and help either site.
+T|Icebox|A|B|Green and Kitchen split|Green pulls, Kitchen cuts.
+E|B Garage>B Green>B Cubby>B Yellow>B Site|Move box to box behind cover.
+I|B Garage>B Green|Scan site, flash Yellow.
+C|B Garage|Smoke B Snowman and B Hall.
+S|A Belt|Hold Belt against the flank.
+X|Mid Blue>B Tube>B Kitchen|Take Kitchen and block the rotation.
+T|Icebox|A|A|A Nest and Pipes|High and low together.
+E|A Belt>A Nest>A Site|Entry over the top behind the flash.
+I|A Belt|Scan Nest, flash site.
+C|A Belt|Smoke A Rafters and A Screen.
+S|B Garage|Hold Garage for the flank.
+X|A Belt>A Pipes>A Site|Go low while Nest takes eyes.
+T|Icebox|A|B|Orange rush|Short road, lots of smoke.
+E|B Garage>B Green>B Orange>B Hall>B Site|Through Orange without stopping.
+I|B Garage>B Green|Flash Orange, then Hall.
+C|B Garage|Smoke B Kitchen and B Snowman.
+S|Mid Blue|Watch Mid Blue for the flank.
+X|B Garage>B Green>B Yellow>B Site|Trade through Yellow and plant.
+T|Icebox|A|Mid|Mid Boiler default|Boiler threatens both sites.
+E|Mid Blue>Mid Boiler|Take Boiler with help.
+I|Mid Blue|Recon Boiler and Tube.
+C|B Garage>B Green|Hold Green. Save smokes.
+S|A Belt|Lock Belt.
+X|Mid Blue>Mid Pallet|Hold Pallet and listen to A.
+T|Icebox|D|Mid|Tube and Boiler denied|Keep Mid closed and rotate fast.
+E|Mid Boiler>Mid Blue|Fight Blue early, then leave.
+I|B Kitchen|Scan Tube and Orange.
+C|B Site|Smoke Green on contact.
+S|A Site|Trap Belt and Pipes.
+X|A Screen|Hold Screen and help A.
+T|Icebox|D|B|B three, A traps|Most fights happen on B.
+E|B Site|Fight Yellow once, then Snowman.
+I|B Snowman|Flash Yellow for the site player.
+C|B Hall|Smoke Green and hold Orange.
+S|A Site|Trap Nest and Pipes.
+X|B Kitchen|Hold Kitchen and cover Mid.
+T|Icebox|D|A|A Nest contest|Win Nest and A is safe.
+E|A Site>A Nest|Take Nest with the flash, then hold.
+I|A Rafters|Flash Belt, then scan Pipes.
+C|A Screen|Smoke Pipes when they commit.
+S|B Site|Trap Yellow and Hall.
+X|Mid Boiler|Hold Boiler and call.
+T|Pearl|A|B|B Main with Link|Ramp takes eyes, Link cuts the site.
+E|B Club>B Ramp>B Main>B Site|Entry Main behind the flash.
+I|B Club>B Ramp|Scan site, flash Main.
+C|B Club>B Ramp|Smoke B Tower and B Hall.
+S|A Restaurant|Hold Restaurant for the flank.
+X|Mid Top>Mid Plaza>B Link>B Site|Arrive from Link two seconds later.
+T|Pearl|A|A|Art and Main hit|Close, fast, lots of utility.
+E|A Restaurant>A Art>A Main>A Site|First through Main.
+I|A Restaurant>A Art|Scan Main, flash site.
+C|A Restaurant|Smoke A Dugout and A Secret.
+S|B Club|Hold Club against the push.
+X|A Art>A Main>A Site|Trade close and plant.
+T|Pearl|A|Mid|Mid Doors default|Doors open both sites.
+E|Mid Top>Mid Doors|Take Doors with your initiator.
+I|Mid Top>Mid Plaza|Recon Doors and call.
+C|B Club>B Ramp|Hold Ramp. Save two smokes.
+S|A Restaurant>A Art|Lock Art.
+X|Mid Plaza>B Link|Hold Link and listen to B.
+T|Pearl|A|A|Connector squeeze|Mid first, then A from two sides.
+E|Mid Top>Mid Doors>Mid Connector|Take Connector and cut Flowers.
+I|A Restaurant>A Art|Flash Main when Connector is ours.
+C|Mid Top|Smoke A Secret, then A Dugout.
+S|B Club|Watch Club.
+X|A Restaurant>A Art>A Main>A Site|Walk in from Main on the call.
+T|Pearl|D|Mid|Connector anchor|Connector keeps the team together.
+E|Mid Connector>Mid Doors|Fight Doors early with a flash, then leave.
+I|Water|Scan Plaza. Rotate first.
+C|B Site|Smoke B Main on contact.
+S|A Site|Trap Main and Art.
+X|B Tunnel|Hold B Link from Tunnel.
+T|Pearl|D|B|B long hold|Make Ramp expensive.
+E|B Site|Peek Ramp once, then Screen.
+I|B Tower|Flash Main for the site player.
+C|B Hall|Smoke B Main late.
+S|A Site|Trap Main. Play from Dugout.
+X|Mid Connector|Hold Doors and call.
+T|Pearl|D|A|Art pressure|Take Art early for information.
+E|A Main>A Art|Push Art on the flash, then back.
+I|A Site|Flash Main, then watch Connector.
+C|A Secret|Smoke Main when they regroup.
+S|B Site|Trap Main and Link.
+X|Mid Connector|Cover Mid and A.
