@@ -122,5 +122,8 @@ Needs Rust with the `x86_64-pc-windows-gnu` target and mingw-w64. Run `./build.s
 - **Ahmed Wael** ([7mk4a](https://github.com/7mk4a)): the idea, Coach Custer, direction and testing.
 - **Claude**, by Anthropic: code, tactics and design.
 
+## New version
+Change the version in `Cargo.toml` and `data/app.rc`, commit, then push a tag with the same number, like `git tag v3.8.0 && git push origin v3.8.0`. GitHub tests it, builds `CusterTactics.exe` and publishes the release. What it says is in `.github/release.md`.
+
 ## Website
 `site/src` is the website and `python3 site/build.py` builds it: `site/public` goes online, `site/preview.html` is the same page in one file. The plans on it come from the app, see `site_plans` in `src/plan.rs`. The tip section stays hidden until `TIP` in `build.py` has an address.
