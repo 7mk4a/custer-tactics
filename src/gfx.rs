@@ -14,7 +14,7 @@ pub const ACCENTS: [u32; 4] = [0xF7C325, 0x4FE0D8, 0xFF5A68, 0xA98BFF];
 static ACC: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 pub fn accent() -> u32 { ACCENTS[ACC.load(std::sync::atomic::Ordering::Relaxed)] }
 pub fn set_accent(i: usize) { ACC.store(i.min(3), std::sync::atomic::Ordering::Relaxed) }
-pub const T: usize = 0; pub const B: usize = 1; pub const S: usize = 2; pub const H: usize = 3;
+pub const T: usize = 0; pub const B: usize = 1; pub const S: usize = 2; pub const H: usize = 3; pub const BIG: usize = 4;
 pub const LEFT: u32 = DT_LEFT; pub const CENTER: u32 = DT_CENTER; pub const RIGHT: u32 = DT_RIGHT;
 fn cr(c: u32) -> COLORREF { (c >> 16 & 255) | (c & 0xFF00) | (c & 255) << 16 }
 pub fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
@@ -46,16 +46,30 @@ unsafe fn bake(src: *mut GpBitmap, px: i32, back: u32, at: (f32, f32, f32), turn
     }
     if !b.is_null() { GdipDisposeImage(b as _); } GdipDisposeImage(src as _); out
 }
-pub struct Surf { pub dpi: i32, pub dc: HDC, bm: HBITMAP, fonts: [HFONT; 4], w: i32, h: i32, px: *mut u32, clip: Cell<Option<(i32, i32, i32, i32)>>, wrote: Cell<bool>, mask: RefCell<Vec<u8>> }
+/// The coach's drawings live inside the exe. The last few are kept at the size they were drawn.
+const COACH: [&[u8]; 15] = [include_bytes!("../data/coach/flower.png"), include_bytes!("../data/coach/plot.png"), include_bytes!("../data/coach/shades.png"), include_bytes!("../data/coach/drop.png"), include_bytes!("../data/coach/card.png"), include_bytes!("../data/coach/sneak.png"), include_bytes!("../data/coach/kick.png"), include_bytes!("../data/coach/sleep.png"), include_bytes!("../data/coach/tired.png"), include_bytes!("../data/coach/gang.png"), include_bytes!("../data/coach/hug.png"), include_bytes!("../data/coach/bride.png"), include_bytes!("../data/coach/cheese.png"), include_bytes!("../data/coach/rose.png"), include_bytes!("../data/coach/point.png")];
+struct Rat { pose: usize, room: (i32, i32), w: i32, h: i32, px: Vec<u32> }
+static mut RATS: Vec<Rat> = Vec::new();
+unsafe fn rat(pose: usize, room: (i32, i32)) -> Option<&'static Rat> {
+    let r = &mut *std::ptr::addr_of_mut!(RATS); if let Some(i) = r.iter().position(|r| r.pose == pose && r.room == room) { return r.get(i); }
+    let b = COACH.get(pose)?; let st = windows_sys::Win32::UI::Shell::SHCreateMemStream(b.as_ptr(), b.len() as u32); if st.is_null() { return None; } let mut src: *mut GpBitmap = null_mut(); let ok = GdipCreateBitmapFromStream(st, &mut src) == 0 && !src.is_null(); let mut out = None;
+    if ok { let (mut iw, mut ih) = (0, 0); GdipGetImageWidth(src as _, &mut iw); GdipGetImageHeight(src as _, &mut ih); let k = (room.0 as f32 / iw.max(1) as f32).min(room.1 as f32 / ih.max(1) as f32); let (w, h) = (((iw as f32 * k) as i32).max(2), ((ih as f32 * k) as i32).max(2)); let (mut d, mut g): (*mut GpBitmap, *mut GpGraphics) = (null_mut(), null_mut());
+        if GdipCreateBitmapFromScan0(w, h, 0, PARGB, null_mut(), &mut d) == 0 && GdipGetImageGraphicsContext(d as _, &mut g) == 0 { GdipGraphicsClear(g, 0); GdipSetInterpolationMode(g, InterpolationModeHighQualityBicubic); GdipSetPixelOffsetMode(g, PixelOffsetModeHalf); GdipDrawImageRectI(g, src as _, 0, 0, w, h); GdipDeleteGraphics(g);
+            let q = Rect { X: 0, Y: 0, Width: w, Height: h }; let mut l: BitmapData = std::mem::zeroed(); if GdipBitmapLockBits(d, &q, 1, PARGB, &mut l) == 0 { if l.Stride == w * 4 { out = Some(Rat { pose, room, w, h, px: std::slice::from_raw_parts(l.Scan0 as *const u32, (w * h) as usize).to_vec() }); } GdipBitmapUnlockBits(d, &mut l); } }
+        if !d.is_null() { GdipDisposeImage(d as _); } GdipDisposeImage(src as _); }
+    let release: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 = std::mem::transmute(*(*(st as *const *const *const core::ffi::c_void)).add(2)); release(st);
+    while r.len() >= 3 { r.remove(0); } r.push(out?); r.last()
+}
+pub struct Surf { pub dpi: i32, pub dc: HDC, bm: HBITMAP, fonts: [HFONT; 5], w: i32, h: i32, px: *mut u32, clip: Cell<Option<(i32, i32, i32, i32)>>, wrote: Cell<bool>, mask: RefCell<Vec<u8>> }
 impl Surf {
-    pub const fn new() -> Self { Surf { dpi: 96, dc: null_mut(), bm: null_mut(), fonts: [null_mut(); 4], w: 0, h: 0, px: null_mut(), clip: Cell::new(None), wrote: Cell::new(false), mask: RefCell::new(vec![]) } }
+    pub const fn new() -> Self { Surf { dpi: 96, dc: null_mut(), bm: null_mut(), fonts: [null_mut(); 5], w: 0, h: 0, px: null_mut(), clip: Cell::new(None), wrote: Cell::new(false), mask: RefCell::new(vec![]) } }
     pub fn px(&self, v: i32) -> i32 { (v * self.dpi + 48) / 96 }
     pub fn prepare(&mut self, like: HDC, dpi: i32, w: i32, h: i32) { unsafe {
         if !self.dc.is_null() && (self.dpi, self.w, self.h) == (dpi, w, h) { return; }
         if !self.dc.is_null() { DeleteDC(self.dc); DeleteObject(self.bm); for f in self.fonts { DeleteObject(f); } }
         (self.dpi, self.w, self.h) = (dpi, w, h);
         self.dc = CreateCompatibleDC(like); let mut bi: BITMAPINFO = std::mem::zeroed(); bi.bmiHeader.biSize = size_of::<BITMAPINFOHEADER>() as u32; bi.bmiHeader.biWidth = self.px(w); bi.bmiHeader.biHeight = -self.px(h); bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; let mut bits = null_mut(); self.bm = CreateDIBSection(like, &bi, DIB_RGB_COLORS, &mut bits, null_mut(), 0); self.px = bits as *mut u32; SelectObject(self.dc, self.bm);
-        for (i, (sz, bold)) in [(14, false), (14, true), (12, false), (18, true)].into_iter().enumerate() {
+        for (i, (sz, bold)) in [(14, false), (14, true), (12, false), (18, true), (24, true)].into_iter().enumerate() {
             let face = wide(if bold { "Segoe UI Semibold" } else { "Segoe UI" });
             self.fonts[i] = CreateFontW(-self.px(sz), 0, 0, 0, if bold { 600 } else { 400 }, 0, 0, 0, DEFAULT_CHARSET as _, 0, 0, CLEARTYPE_QUALITY as _, 0, face.as_ptr());
         }
@@ -112,6 +126,8 @@ impl Surf {
         if let Some(i) = i { let n = ((r * 2.0 * k) as i32 + 23) / 24 * 24; if let Some(a) = ART.as_mut() { if !a.faces.iter().any(|f| f.0 == (i.0, n)) { if let Some(v) = open(a, i, false).and_then(|s| bake(s, n, 0, (0.0, 0.0, n as f32), 0)) { if a.faces.len() > 90 { a.faces.remove(0); } a.faces.push(((i.0, n), v)); } } if let Some(f) = a.faces.iter().find(|f| f.0 == (i.0, n)) { self.paint(|p| p.portrait((x - r) * k, (y - r) * k, r * 2.0 * k, o * 0.8 * k, &f.1, n as usize)); return; } } }
         let s: String = name.chars().take(2).collect(); self.text((x - r) as i32 - 3, (y - 10.0) as i32, (r * 2.0) as i32 + 7, 20, &s, if r < 13.0 { S } else { B }, TXT, CENTER);
     } }
+    /// The coach, standing at the bottom middle of a box. `size` and `squash` make him pop and bounce.
+    pub fn rat(&self, pose: usize, at: (i32, i32, i32, i32), size: f32, squash: f32) { unsafe { let room = (self.px(at.2), self.px(at.3)); if let Some(r) = rat(pose, room) { let k = self.k(); let (w, h) = (r.w as f32 * size * (2.0 - squash), r.h as f32 * size * squash); let still = size == 1.0 && squash == 1.0; let (x, y) = ((at.0 as f32 + at.2 as f32 / 2.0) * k - w / 2.0, (at.1 + at.3) as f32 * k - h); let (x, y) = if still { (x.round(), y.round()) } else { (x, y) }; self.paint(|p| p.sprite(x, y, w, h, &r.px, r.w as usize, r.h as usize)); } } }
     /// Small wrapped text, centred.
     pub fn label_in(&self, x: i32, y: i32, w: i32, h: i32, s: &str, f: usize, c: u32) { self.draw(x, y, w, h + 4, s, f, c, DT_WORDBREAK | CENTER) }
     /// A white picture such as an ability icon. False if it isn't there yet.
@@ -130,6 +146,8 @@ impl Surf {
         let (tip, a, b) = (at(329.0, 0.37), at(292.0, 0.56), at(292.0, 0.16)); self.shape(&[tip, a, b], accent());
         let d = at(40.0, 0.36); self.dot(d.0, d.1, s * 0.125, TXT);
     }
+    /// Puts the page in the middle of a bigger window and fills the rest, with the line under the tabs running through.
+    pub fn show_at(&self, to: HDC, ox: i32, oy: i32, full: (i32, i32), rule: i32) { unsafe { let (w, h) = (self.px(self.w), self.px(self.h)); if full != (w, h) { let b = CreateSolidBrush(cr(BG)); for r in [RECT { left: 0, top: 0, right: full.0, bottom: oy }, RECT { left: 0, top: oy + h, right: full.0, bottom: full.1 }, RECT { left: 0, top: oy, right: ox, bottom: oy + h }, RECT { left: ox + w, top: oy, right: full.0, bottom: oy + h }] { if r.right > r.left && r.bottom > r.top { FillRect(to, &r, b); } } DeleteObject(b); let b = CreateSolidBrush(cr(LINE)); let (t, e) = (oy + self.px(rule), oy + self.px(rule + 1)); for r in [RECT { left: 0, top: t, right: ox, bottom: e }, RECT { left: ox + w, top: t, right: full.0, bottom: e }] { if r.right > r.left { FillRect(to, &r, b); } } DeleteObject(b); } BitBlt(to, ox, oy, w, h, self.dc, 0, 0, SRCCOPY); } }
     pub fn show(&self, to: HDC) { unsafe { BitBlt(to, 0, 0, self.px(self.w), self.px(self.h), self.dc, 0, 0, SRCCOPY); } }
 }
 pub fn start() { unsafe { let mut t = 0usize; let i = GdiplusStartupInput { GdiplusVersion: 1, DebugEventCallback: 0, SuppressBackgroundThread: 0, SuppressExternalCodecs: 1 }; GdiplusStartup(&mut t, &i, null_mut()); } }

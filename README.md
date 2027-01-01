@@ -1,10 +1,20 @@
-# Custer Tactics 2
+# Custer Tactics 3
 
 A playbook for VALORANT teams. Before each round it offers three plans for your map, side and agents, with a job and a route for all five players. You can build your own tactics, play them back step by step, and keep them private or make them public. After the game it helps you see why rounds were lost.
 
-One Windows 10/11 file of about 930 KB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
+One Windows 10/11 file of about 1.4 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
 
 **Status:** tested on Linux through Wine with simulated monitors and stand-in pictures. Not yet tested on Windows or with the game running.
+
+## Coach Custer
+
+The app opens in full screen with the coach, a rat who reads the plan like a real one. He says how the game is going, explains the plan, tells each of the five players their job while the map shows only their route, then plays the steps. His face follows the score: he switches sides with a card, hugs you after three lost rounds and sleeps when you pause.
+
+- Click a player to hear their job again. Left and Right change the line, Space pauses, F11 switches to a small window.
+- He talks with the voice that comes with Windows. Turn it off on the page or in Settings > Coach.
+- With two monitors he opens on the second one. Mark the round with Alt+W or Alt+L in the game and he starts the next talk there by himself.
+
+The drawings are in `data/coach`. They belong to the project's owner and aren't covered by the MIT license.
 
 ## Use
 1. Run `CusterTactics.exe`. Pick the map, your starting side and the five agents, and mark which one is you.

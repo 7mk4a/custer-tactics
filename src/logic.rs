@@ -1,6 +1,7 @@
 //! Everything that decides something: maps, plans, ratings, review, share codes.
 //! No Windows code here, so it can be tested anywhere.
 pub mod raster;
+pub mod coach;
 use std::collections::{HashMap, VecDeque};
 
 pub const ROLES: [(char, &str); 5] = [('E', "Entry"), ('I', "Initiator"), ('C', "Controller"), ('S', "Sentinel"), ('X', "Flex")];

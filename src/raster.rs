@@ -56,6 +56,13 @@ impl Canvas<'_> {
         for y in y0..y1 { let v = (fix(s.1 + ((y - at.1) as f32 + 0.5) * step) - 32768).clamp(0, top); let (r, fy) = ((v >> 16) as usize * n as usize, (v >> 8 & 255) as u32); let (a, b) = (&src[r..r + n as usize], &src[r + n as usize..r + 2 * n as usize]); let mut u = fix(s.0 + ((x0 - at.0) as f32 + 0.5) * step) - 32768;
             for d in &mut self.px[(y * self.w + x0) as usize..(y * self.w + x1) as usize] { let q = u.clamp(0, top); u += dx; let i = (q >> 16) as usize; let (p, q2, r, t) = (a[i], a[i + 1], b[i], b[i + 1]); *d = if p == q2 && p == r && p == t { p } else { let fx = (q >> 8 & 255) as u32; lerp(lerp(p, q2, fx), lerp(r, t, fx), fy) }; } }
     }
+    /// A see-through picture of any shape (colours already multiplied by alpha), `n` x `m` pixels, stretched to fit.
+    pub fn sprite(&mut self, x: f32, y: f32, w: f32, h: f32, src: &[u32], n: usize, m: usize) {
+        if w < 1.0 || h < 1.0 || n < 2 || m < 2 || src.len() < n * m { return; } let (x0, y0, x1, y1) = self.area(x, y, x + w, y + h); let (kx, ky) = (n as f32 / w, m as f32 / h);
+        for v in y0..y1 { let row = (v * self.w) as usize; let sy = ((v as f32 + 0.5 - y) * ky - 0.5).clamp(0.0, m as f32 - 1.001); let (iy, fy) = (sy as usize * n, (sy.fract() * 256.0) as u32);
+            for u in x0..x1 { let sx = ((u as f32 + 0.5 - x) * kx - 0.5).clamp(0.0, n as f32 - 1.001); let (i, fx) = (iy + sx as usize, (sx.fract() * 256.0) as u32); let (a, b, c, d) = (src[i], src[i + 1], src[i + n], src[i + n + 1]); if a | b | c | d == 0 { continue; }
+                let c = if a == b && a == c && a == d { a } else { lerp(lerp(a, b, fx), lerp(c, d, fx), fy) }; let q = &mut self.px[row + u as usize]; let inv = 255 - (c >> 24); if inv == 0 { *q = c & 0xFFFFFF; continue; } let inv = inv + (inv >> 7); *q = (c & 0xFFFFFF) + (((*q & 0xFF00FF) * inv >> 8 & 0xFF00FF) | ((*q & 0xFF00) * inv >> 8 & 0xFF00)); } }
+    }
     /// A see-through square picture (colours already multiplied by alpha) inside round corners.
     pub fn portrait(&mut self, x: f32, y: f32, side: f32, r: f32, src: &[u32], n: usize) {
         let (x0, y0, x1, y1) = self.area(x, y, x + side, y + side); let k = n as f32 / side; let h = side / 2.0; let top = n as f32 - 1.001;
