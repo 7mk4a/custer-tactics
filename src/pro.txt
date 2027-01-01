@@ -1,0 +1,45 @@
+# Pro matches of the 2026 season (VCT), read on 1 January 2027 from raiapp.party/maps, which uses Riot's match records and Liquipedia (CC BY-SA 3.0).
+# S|map|maps played|% rounds won on attack|% pistols won on attack|% attack rounds with a plant|site:% of plants:% won after the plant
+# C|map|team|maps played|maps won
+S|Abyss|76|53|39|76|A:47:67,B:53:65
+S|Bind|74|54|56|73|A:60:70,B:40:76
+S|Corrode|40|52|53|72|A:49:70,B:51:71
+S|Haven|191|52|60|72|A:35:73,B:21:64,C:44:71
+S|Lotus|150|51|49|71|A:37:70,B:23:65,C:41:70
+S|Pearl|96|48|53|69|A:52:64,B:48:70
+S|Summit|69|49|46|68|A:52:70,B:48:68
+S|Sunset|85|49|48|67|A:41:72,B:59:69
+C|Abyss|Waylay,Sova,Omen,Cypher,Yoru|16|10
+C|Abyss|Waylay,Sova,Astra,Omen,Yoru|10|3
+C|Abyss|Neon,Sova,Astra,Harbor,Waylay|10|7
+C|Abyss|Waylay,Sova,Omen,Viper,Tejo|7|5
+C|Bind|Raze,Fade,Brimstone,Viper,Yoru|27|15
+C|Bind|Waylay,Fade,Brimstone,Viper,Yoru|18|8
+C|Bind|Neon,Skye,Brimstone,Viper,Waylay|16|9
+C|Bind|Waylay,Skye,Brimstone,Chamber,Viper|11|7
+C|Bind|Neon,Skye,Brimstone,Viper,Phoenix|7|6
+C|Corrode|Waylay,Sova,Omen,Viper,KAY/O|8|4
+C|Corrode|Neon,Fade,Omen,Viper,Yoru|6|4
+C|Corrode|Waylay,Fade,Omen,Vyse,Viper|5|3
+C|Haven|Neon,Sova,Omen,Cypher,Phoenix|70|38
+C|Haven|Neon,Sova,Omen,Killjoy,Viper|39|17
+C|Haven|Neon,Sova,Omen,Cypher,Yoru|28|15
+C|Haven|Neon,Sova,Omen,Chamber,Phoenix|20|12
+C|Haven|Neon,Sova,Omen,Killjoy,Yoru|14|9
+C|Lotus|Raze,Fade,Omen,Vyse,Viper|47|26
+C|Lotus|Neon,Fade,Omen,Vyse,Raze|37|17
+C|Lotus|Neon,Fade,Omen,Chamber,Viper|35|23
+C|Lotus|Jett,Skye,Omen,Vyse,Raze|20|12
+C|Lotus|Neon,Fade,Omen,Cypher,Raze|16|10
+C|Pearl|Neon,Fade,Astra,Cypher,Phoenix|13|8
+C|Pearl|Neon,Fade,Astra,Killjoy,Phoenix|12|9
+C|Pearl|Waylay,Sova,Astra,Killjoy,Tejo|11|7
+C|Pearl|Neon,Sova,Astra,Chamber,KAY/O|10|6
+C|Summit|Neon,Fade,Omen,Chamber,Sage|18|13
+C|Summit|Neon,Sova,Brimstone,Cypher,KAY/O|9|7
+C|Summit|Neon,Fade,Harbor,Chamber,Sage|8|5
+C|Summit|Neon,Fade,Harbor,Cypher,Phoenix|5|3
+C|Sunset|Neon,Sova,Omen,Cypher,Phoenix|22|7
+C|Sunset|Neon,Sova,Omen,Chamber,Sage|15|11
+C|Sunset|Neon,Fade,Omen,Chamber,Sage|15|8
+C|Sunset|Waylay,Sova,Omen,Cypher,Yoru|8|8

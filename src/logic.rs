@@ -3,6 +3,7 @@
 pub mod raster;
 pub mod coach;
 pub mod plan;
+pub mod pro;
 use std::collections::{HashMap, VecDeque};
 
 pub const ROLES: [(char, &str); 5] = [('E', "Entry"), ('I', "Initiator"), ('C', "Controller"), ('S', "Sentinel"), ('X', "Flex")];
@@ -115,20 +116,10 @@ pub fn maps() -> Vec<Map> {
     }
     v
 }
-/// Agents picked most at Champions 2026 (Bind and Corrode: Champions 2025). Breeze, Fracture, Icebox and Pearl have no recent pro data here, so they get a balanced team.
+/// The best team for a map: the pro team that did best there this season, or what pros picked most. Fracture and Icebox have no recent pro data here, so they get a balanced team.
 pub fn comp(map: &str) -> ([&'static str; 5], bool) {
-    match map {
-        "Ascent" => (["Neon", "Sova", "Omen", "Chamber", "Cypher"], true),
-        "Split" => (["Neon", "Fade", "Omen", "Viper", "Yoru"], true),
-        "Abyss" => (["Waylay", "Sova", "Astra", "Harbor", "Yoru"], true),
-        "Bind" => (["Raze", "Fade", "Brimstone", "Viper", "Yoru"], true),
-        "Corrode" => (["Waylay", "Fade", "Omen", "Viper", "Vyse"], true),
-        "Haven" => (["Neon", "Sova", "Omen", "Chamber", "Yoru"], true),
-        "Lotus" => (["Raze", "Fade", "Omen", "Viper", "Chamber"], true),
-        "Summit" => (["Neon", "Fade", "Harbor", "Chamber", "Sage"], true),
-        "Sunset" => (["Neon", "Fade", "Omen", "Chamber", "Sage"], true),
-        _ => (["Jett", "Sova", "Omen", "Killjoy", "Skye"], false),
-    }
+    if let Some(s) = pro::teams(map).first() { let a = agents(); return (s.team.map(|i| a[i].name), true); }
+    match map { "Ascent" => (["Neon", "Sova", "Omen", "Chamber", "Cypher"], true), "Split" => (["Neon", "Fade", "Omen", "Viper", "Yoru"], true), "Breeze" => (["Neon", "Sova", "Harbor", "Cypher", "Phoenix"], true), _ => (["Jett", "Sova", "Omen", "Killjoy", "Skye"], false) }
 }
 /// Ranked pool until 6 January 2027.
 pub fn in_ranked(map: &str) -> bool { matches!(map, "Abyss" | "Bind" | "Corrode" | "Haven" | "Lotus" | "Summit" | "Sunset") }
@@ -368,7 +359,7 @@ impl Game {
 pub fn suggest(ts: &[Tactic], ids: &[u64], g: &Game, roles: &[char; 5], rt: &Ratings, maps: &[Map]) -> Vec<(usize, i32)> {
     let atk = g.attacking();
     let mut v: Vec<(i32, usize, i32)> = ts.iter().enumerate().filter(|(_, t)| t.map == g.map && t.attack == atk).map(|(i, t)| {
-        let suits = plan::taste(t, &maps[t.map], &g.agents); let fit = (assign(t, roles).1 * 7 / 10 + suits).clamp(20, 99); let moment = plan::moment(t, g);
+        let suits = plan::taste(t, &maps[t.map], &g.agents); let fit = (assign(t, roles).1 * 7 / 10 + suits + pro::worth(&maps[t.map].name, t.attack, &t.site)).clamp(20, 99); let moment = plan::moment(t, g);
         let r = rt.total(ids[i]);
         let mut s = fit + moment + ((r.up + 2) as i32 * 100 / (r.up + r.down + 4) as i32 - 50);
         for (ago, x) in g.rounds.iter().rev().filter(|x| x.attack == atk).take(4).enumerate() {
@@ -470,9 +461,9 @@ mod tests {
     fn rolesof(names: [&str; 5]) -> [char; 5] { let a = agents(); names.map(|n| a.iter().find(|x| x.name == n).unwrap().role) }
     #[test] fn library_is_complete() {
         let (m, t, i) = lib();
-        assert_eq!((m.len(), t.len(), agents().len()), (13, 91, 30));
-        for k in 0..13 { assert_eq!(t.iter().filter(|x| x.map == k && x.attack).count(), 4); assert_eq!(t.iter().filter(|x| x.map == k && !x.attack).count(), 3); }
-        let mut u = i.clone(); u.sort(); u.dedup(); assert_eq!(u.len(), 91);
+        assert_eq!((m.len(), t.len(), agents().len()), (13, 111, 30));
+        for k in 0..13 { assert!(t.iter().filter(|x| x.map == k && x.attack).count() >= 4); assert!(t.iter().filter(|x| x.map == k && !x.attack).count() >= 3); }
+        let mut u = i.clone(); u.sort(); u.dedup(); assert_eq!(u.len(), 111);
         for x in &t { let mut r: Vec<char> = x.slots.iter().map(|s| s.role).collect(); r.sort(); assert_eq!(r, ['C', 'E', 'I', 'S', 'X'], "{}", x.name);
             for s in &x.slots { assert!(s.text.len() <= 72, "long: {}", s.text); for w in s.route.windows(2) { assert!(m[x.map].edges.iter().any(|&(a, b)| (a, b) == (w[0], w[1]) || (b, a) == (w[0], w[1]))); } } }
     }

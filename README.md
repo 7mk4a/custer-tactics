@@ -4,7 +4,7 @@ A playbook for VALORANT teams. Before each round it offers three plans for your 
 
 Made by [Ahmed Wael](https://github.com/7mk4a) and [Claude](https://claude.ai). Free, open source, no ads, no account.
 
-One Windows 10/11 file of about 1.5 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
+One Windows 10/11 file of about 1.6 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
 
 **Status:** tested on Linux through Wine with simulated monitors and stand-in pictures. Not yet tested on Windows or with the game running.
 
@@ -34,7 +34,9 @@ The app never reads the game. Riot blocks memory access for unknown apps, wants 
 
 ## How a plan is made
 
-Routes come from the tactics in `src/tactics.txt`. `src/plan.rs` picks the ones that suit the team (smokes, flashes, scans, traps, fast duelists), gives every agent a job from `src/play.txt`, connects the jobs to each other and places the abilities on the map at their real size. It runs on your PC and always gives the same team the same plan. Your own tactics are never rewritten.
+Every plan has three steps: set up, the hit, and what comes after. On attack the third step says where each player holds once the spike is down, and who keeps a molly for the defuse. On defence it says where to meet for the retake. Fakes say who makes the noise and who waits, and slow plans keep the smokes for the final hit.
+
+Routes come from the tactics in `src/tactics.txt`, and the places to hold or retake from are in `src/after.txt`. `src/plan.rs` picks the ones that suit the team (smokes, flashes, scans, traps, fast duelists), gives every agent a job from `src/play.txt`, connects the jobs to each other and places the abilities on the map at their real size. It runs on your PC and always gives the same team the same plan. Your own tactics are never rewritten.
 
 ## Create a tactic
 
@@ -69,9 +71,10 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 - All 13 standard maps: Abyss, Ascent, Bind, Breeze, Corrode, Fracture, Haven, Icebox, Lotus, Pearl, Split, Summit and Sunset. Ranked has seven of them until 6 January 2027: Abyss, Bind, Corrode, Haven, Lotus, Summit and Sunset.
 - The maps and agent icons are the game's own, downloaded from valorant-api.com. Your team always starts at the bottom, so the map flips when you change sides. Arrows follow corridors traced on those maps. **Map style** in Settings switches between Neon, Simplified and the original colours.
 - Without the pictures the app still works, with simple maps and the first two letters of each agent.
-- Pro comps: the agents picked most at Champions 2026, or Champions 2025 for Bind and Corrode. There is no recent pro data here for Breeze, Fracture, Icebox and Pearl, so they get a balanced team.
+- Pro data: teams, wins, and where the spike goes in VCT 2026 matches on Abyss, Bind, Corrode, Haven, Lotus, Pearl, Summit and Sunset, read on 1 January 2027 from [raiapp.party](https://raiapp.party/maps/), which uses Riot's match records and [Liquipedia](https://liquipedia.net/valorant/) (CC BY-SA 3.0). It's in `src/pro.txt`. The best team is the one with the best record among those used in at least 12% of the matches there. Ascent, Split and Breeze use the agents picked most in 2026. Fracture and Icebox get a balanced team.
+- The same data gives a small push to sites where pros plant and win more, and tells you when one swap turns your team into a pro team.
 - Ability sizes are in metres from the community wiki at valorant.fandom.com, at the scale each minimap uses. Estimates: Hush's Displacement and Suspension, Hush's Flow, and Sage's Slow Orb. Direction-only abilities show a path, not an exact distance.
-- The 91 plans were written for this app from public map guides, pick data and general team play. They are not copied from pro matches, and nobody has tested them in ranked yet.
+- The 111 plans were written for this app from public map guides, pro statistics and general team play. They are not copied from single pro rounds, and nobody has tested them in ranked yet.
 
 ## Limits
 - Drawing uses the processor, not the graphics card, and only while something moves. A still window or overlay uses none.
@@ -83,7 +86,9 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 
 ## Feedback and ideas
-Try it in your games and open an issue: what felt wrong, a plan that doesn't work, or a feature you want. New tactics for `src/tactics.txt` and pull requests are welcome.
+Try it in your games and open an issue: what felt wrong, a plan that doesn't work, or a feature you want. Pull requests are welcome.
+
+Tactics are shared inside the app, not in issues or on Discord: make one in Create and switch it to Public. That needs a community server, see above. Discord is for questions, bugs and ideas: https://discord.gg/UpwKRKTtd2
 
 ## Build
 Needs Rust with the `x86_64-pc-windows-gnu` target and mingw-w64. Run `./build.sh`, `cargo test --lib` for the app tests, or `python3 test/server_test.py` for the server tests. Plans are in `src/tactics.txt`. MIT License.

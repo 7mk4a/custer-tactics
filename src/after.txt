@@ -1,0 +1,29 @@
+# map|site|after the plant: five places to hold, each with what to watch; the last one guards the back|retake: two places to meet|where the attackers usually wait
+Abyss|A|A Main>A Tower,A Bridge>A Security,A Tower>A Link,A Site>A Security,A Lobby>Atk|A Link,A Security|A Main
+Abyss|B|B Main>B Tower,B Nest>B Site,B Site>B Tower,B Link>Mid Top,B Lobby>Mid Bend|B Tower,B Link|B Main
+Ascent|A|A Main>A Rafters,A Wine>A Site,A Tree>A Garden,A Site>A Rafters,A Lobby>Mid Top|A Rafters,A Garden|A Main
+Ascent|B|B Main>Mid Market,B Boat House>B Site,B Site>Def,Mid Market>Def,B Lobby>Mid Link|Def,Mid Market|B Main
+Bind|A|A Short>A Lamps,A Bath>A Site,A Lamps>Def,A Site>A Tower,A Lobby>Cave|A Tower,A Lamps|A Short
+Bind|B|B Garden>B Hall,B Window>B Hall,B Site>B Elbow,B Long>B Garden,B Fountain>Atk|B Hall,B Elbow|B Garden
+Breeze|A|A Shop>A Site,A Pyramids>A Bridge,A Site>A Pyramids,Mid Hall>Mid Wood Doors,A Lobby>Atk|A Bridge,Mid Wood Doors|A Shop
+Breeze|B|B Main>B Back,B Elbow>B Tunnel,B Site>B Back,B Tunnel>Mid Top,B Window>Mid Cannon|B Back,B Tunnel|B Main
+Corrode|A|A Main>A Yard,A Yard>A Crane,A Elbow>A Site,A Link>Mid Top,A Lobby>Mid Bottom|A Crane,A Link|A Main
+Corrode|B|B Main>B Tower,B Site>B Tower,B Link>Mid Top,B Elbow>B Arch,B Lobby>Mid Bottom|B Tower,B Link|B Main
+Fracture|A|A Main>A Site,A Rope>A Link,A Drop>A Link,A Site>A Link,A Door>A Hall|A Link,A Drop|A Main
+Fracture|B|B Main>B Site,B Tower>B Arcade,B Generator>B Link,B Tunnel>B Canteen,B Tree>Atk|B Link,B Arcade|B Main
+Haven|A|A Long>A Tower,A Sewer>A Link,A Site>A Link,A Garden>Mid Window,A Lobby>A Garden|A Link,A Tower|A Long
+Haven|B|Mid Courtyard>B Back,B Site>B Back,C Garage>C Window,Mid Window>Mid Courtyard,Mid Doors>C Lobby|B Back,C Window|Mid Courtyard
+Haven|C|C Long>C Link,C Garage>C Window,C Cubby>C Site,C Window>C Link,C Lobby>Mid Doors|C Link,C Window|C Long
+Icebox|A|A Nest>A Rafters,A Pipes>A Screen,A Site>A Rafters,Mid Pallet>Mid Boiler,A Belt>Atk|A Rafters,A Screen|A Pipes
+Icebox|B|B Yellow>B Site,B Green>B Orange,B Hall>B Fence,B Orange>B Kitchen,B Garage>Atk|B Snowman,B Kitchen|B Yellow
+Lotus|A|A Main>A Stairs,A Tree>A Site,A Site>A Top,A Link>B Site,A Root>A Lobby|A Stairs,A Top|A Main
+Lotus|B|B Main>B Upper,B Site>B Upper,A Link>B Site,C Door>C Mound,B Pillars>Atk|B Upper,C Link|B Main
+Lotus|C|C Main>C Site,C Bend>C Site,C Waterfall>C Link,C Mound>C Door,C Lobby>Atk|C Hall,C Waterfall|C Main
+Pearl|A|A Main>A Secret,A Dugout>A Secret,A Site>A Secret,Mid Connector>Water,A Art>Mid Connector|A Secret,Mid Connector|A Main
+Pearl|B|B Main>B Tower,B Screen>B Hall,B Link>B Site,B Ramp>B Main,B Club>Mid Plaza|B Tower,B Hall|B Main
+Split|A|A Main>A Site,A Ramps>A Tower,A Site>A Back,A Rafters>A Tower,A Sewer>Mid Bottom|A Back,A Rafters|A Main
+Split|B|B Garage>B Site,B Site>B Back,B Tower>B Stairs,Mid Mail>Mid Top,B Lobby>Atk|B Back,B Rafters|B Garage
+Summit|A|A Main>A Site,A Garden>A Art,A Link>A Hall,Mid Bend>Mid Fountain,A Lobby>Mid Top|A Art,A Link|A Main
+Summit|B|B Main>B Site,B Link>B Trophy,B Site>B Tower,Mid Bottom>Mid Window,B Lobby>Mid Tiles|B Tower,B Trophy|B Main
+Sunset|A|A Main>A Site,A Elbow>A Alley,A Site>A Link,Mid Tiles>Mid Courtyard,A Lobby>Atk|A Link,A Alley|A Main
+Sunset|B|B Main>B Boba,B Market>B Boba,B Site>B Boba,Mid Courtyard>Mid Top,B Lobby>Mid Bottom|B Boba,B Market|B Main

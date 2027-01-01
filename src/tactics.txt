@@ -544,3 +544,123 @@ I|A Site|Flash Main, then watch Connector.
 C|A Secret|Smoke Main when they regroup.
 S|B Site|Trap Main and Link.
 X|Mid Connector|Cover Mid and A.
+T|Haven|A|C|Garage three, Long two|Three fight for Garage, two walk up Long. Hit C together.
+E|Mid Window>Mid Courtyard>Mid Doors>C Garage>C Window>C Site|Take Garage with help, then come out of Window.
+I|Mid Window>Mid Courtyard>Mid Doors>C Garage|Scan Garage, then flash the site.
+C|C Lobby>C Long|Smoke C Link as Garage falls.
+S|C Lobby|Watch Mid Doors for the flank.
+X|C Lobby>C Long>C Site|Walk Long quietly. Go when Garage makes contact.
+T|Haven|A|A|Fake C, finish A|Loud on C, then hit A. It's the longest rotation here.
+E|A Garden>A Lobby>A Long>A Site|Wait at Long until they rotate.
+I|C Lobby>C Long|Scan Long loudly, then come back.
+C|A Garden>A Lobby|Smoke A Tower and A Link.
+S|C Lobby|Keep making noise, then catch the rotation.
+X|A Garden>A Lobby>A Sewer>A Site|Come out of Sewer together with Long.
+T|Haven|D|C|1-2-2, heavy on C|One delays A, four stay near B and C, where pros plant most.
+E|C Window>C Garage|Fight Garage early with a flash, then back to Window.
+I|C Link|Flash Long for the site player.
+C|B Site|Smoke Mid Courtyard on contact.
+S|A Site|Trap Long and Sewer. Play for time.
+X|C Site|Hold Long from site. Don't peek alone.
+T|Lotus|A|A|Door noise, then A split|Two make noise at the C door and B. Three wait, then hit A.
+E|A Lobby>A Root>A Main>A Site|Wait in Root. Go when they rotate.
+I|A Lobby>A Rubble>A Door>A Tree>A Site|Scan Tree, then come through the door.
+C|A Lobby>A Root|Smoke A Stairs and A Top.
+S|C Lobby>C Mound>C Door|Spin the door, show yourself, then hold it.
+X|B Pillars>B Main|Make noise in Main, then cut the flank.
+T|Lotus|A|C|Slow C, Mound first|Own Mound early, go late with both smokes.
+E|C Lobby>C Mound>C Main>C Site|Clear Mound, wait, then first through Main.
+I|C Lobby>C Mound>C Main|Scan site and flash Main.
+C|C Lobby>C Mound|Smoke C Hall and C Waterfall.
+S|A Lobby>A Root|Hold Root so they can't flank.
+X|C Lobby>C Mound>C Door|Keep the door shut for B, then join.
+T|Lotus|D|C|Give C, retake together|C is far from spawn. Delay, then retake with everyone.
+E|C Hall|Stay alive in Hall. First in on the retake.
+I|C Link|Scan site for the retake.
+C|C Waterfall|Smoke C Main when they plant.
+S|A Site|Trap Tree and Main.
+X|B Site|Hold B, then come through Link.
+T|Summit|A|A|Garden first, Link closed|Take Garden, stop Mid at Link, drop the wall behind you.
+E|A Lobby>A Main>A Garden>A Site|Clear Garden first, then the site.
+I|A Lobby>A Main|Scan Garden, flash site.
+C|A Lobby|Smoke A Hall and A Art.
+S|Mid Top|Watch Mid Top for the flank.
+X|Mid Top>Mid Fountain>Mid Bend>A Link|Stop at Link so nobody rotates from Mid.
+T|Summit|A|B|Fake A, finish B|Noise in A Main, Link cut, then B.
+E|B Lobby>B Main>B Site|Wait in Main. Clear Drop when you go in.
+I|B Lobby>B Main|Scan site, flash Main.
+C|B Lobby|Smoke B Tower and B Gym.
+S|A Lobby>A Main|Make noise on A, then hold it.
+X|Mid Tiles>Mid Fountain>Mid Bottom>B Link|Cut Link before the hit.
+T|Sunset|A|A|Loud Mid, late A|They expect B. Show Mid, then finish A.
+E|A Lobby>A Main>A Site|Wait in Main. Go when Mid is loud.
+I|A Lobby>A Main|Scan site, flash Main.
+C|A Lobby|Smoke A Link and A Alley.
+S|B Lobby|Hold B Lobby and show once.
+X|Mid Bottom>Mid Courtyard|Make noise in Courtyard, then keep them there.
+T|Sunset|D|B|Market anchor, retake B|Keep Market, give the site if you must, retake from two sides.
+E|B Market|Hold Market. Don't die for the site.
+I|Mid Top|Scan Courtyard. First to help.
+C|B Boba|Smoke B Main on contact.
+S|A Site|Trap Main and Elbow.
+X|B Site|Slow Main, then fall back to Boba.
+T|Abyss|A|B|Mid and Main split on B|Library opens Link. Hit B from both sides.
+E|B Lobby>B Main>B Site|Go in when Link makes contact.
+I|B Lobby>B Main|Scan site, flash Main.
+C|B Lobby>B Main|Smoke B Tower.
+S|A Lobby|Hold A Lobby against the push.
+X|Mid Bottom>Mid Library>B Link>B Site|Take Library quietly, then come from Link.
+T|Abyss|A|A|Vent and Main split|Vent leads behind Tower. Arrive together with Main.
+E|A Lobby>A Main>A Site|Entry from Main behind the flash.
+I|A Lobby>A Main|Scan site, flash Main.
+C|A Lobby>A Main|Smoke A Link and A Security.
+S|B Lobby|Hold B Lobby for the flank.
+X|Mid Bottom>Mid Catwalk>A Vent>A Tower|Come up Vent and take Tower.
+T|Abyss|D|B|B crossfire, Link open|Site and Link watch Main together.
+E|B Site|Crossfire Main with Link.
+I|B Tower|Flash Main for the site player.
+C|B Link|Smoke B Main on contact.
+S|A Site|Trap Main and Bridge.
+X|Mid Top|Hold Mid and call.
+T|Bind|A|A|Patient Short, late A|Hold Short and Bath, use everything in the last 40 seconds.
+E|A Lobby>A Bath>A Site|Hold Bath, then go with Short.
+I|A Lobby>A Short|Scan Lamps, flash site on the call.
+C|Cave>A Link>A Short|Smoke A Lamps and A Tower.
+S|B Fountain|Watch Fountain and show once.
+X|A Lobby>A Short>A Site|Trade Bath and plant.
+T|Bind|D|A|Three on A, B traps|Pros plant A most here. Three stay close.
+E|A Site|Crossfire Short with Lamps.
+I|A Lamps|Flash Short when they step out.
+C|A Tower|Smoke A Short on contact.
+S|B Site|Trap Window and Garden. Call early.
+X|B Hall|Stay between the sites.
+T|Corrode|A|B|Link and Main split on B|Win Mid Top, then pinch B.
+E|B Lobby>B Main>B Site|Go when Link makes contact.
+I|B Lobby>B Main|Scan site, flash Main.
+C|B Lobby|Smoke B Tower and B Arch.
+S|A Lobby|Hold A Lobby. Show once.
+X|Mid Bottom>Mid Stairs>Mid Top>B Link>B Site|Take Top with a flash, then drop into B.
+T|Corrode|D|A|Yard crossfire|Hold Yard from two angles, rotate through Link.
+E|A Yard|Crossfire Main with Crane.
+I|A Crane|Flash Main, then watch Elbow.
+C|A Link|Smoke A Main on contact.
+S|B Site|Trap Main and Link.
+X|Mid Window|Hold Mid long and call.
+T|Pearl|A|B|B Main with Screen wrap|Main and Screen split the site after two deep smokes.
+E|B Club>B Ramp>B Main>B Site|First through Main.
+I|B Club>B Ramp>B Main|Scan site, flash Main.
+C|B Club>B Ramp|Smoke B Tower and B Hall.
+S|Mid Top|Watch Mid for the flank.
+X|B Club>B Ramp>B Main>B Screen|Wrap Screen and cut Hall.
+T|Pearl|A|A|Fake B, finish A|Ramp noise first, then Art and Main.
+E|A Restaurant>A Art>A Main>A Site|Wait in Art. Go when they rotate.
+I|B Club>B Ramp|Scan Ramp loudly, then come back.
+C|A Restaurant>A Art|Smoke A Secret and A Dugout.
+S|B Club|Keep Ramp loud, then catch the rotation.
+X|A Restaurant>A Art>A Main>A Site|Trade close and plant.
+T|Pearl|D|A|Retake A from two doors|Delay A, then come from Secret and Connector.
+E|A Secret|Stay alive. First in on the retake.
+I|Water|Scan site for the retake.
+C|Mid Connector|Smoke A Main when they plant.
+S|B Site|Trap Main and Link.
+X|A Dugout|Slow Main, then leave to Secret.
