@@ -87,11 +87,12 @@ impl Surf {
     pub fn text(&self, x: i32, y: i32, w: i32, h: i32, s: &str, f: usize, c: u32, al: u32) { self.draw(x, y, w, h, s, f, c, al | DT_SINGLELINE | DT_VCENTER) }
     pub fn para(&self, x: i32, y: i32, w: i32, h: i32, s: &str, f: usize, c: u32) { self.draw(x, y, w, h, s, f, c, DT_WORDBREAK) }
     /// How tall wrapped text will be, in layout units.
-    pub fn measure(&self, w: i32, s: &str, f: usize) -> i32 { unsafe {
+    pub fn measure(&self, w: i32, s: &str, f: usize) -> i32 { if s.is_empty() { return 0; } unsafe {
         let b: Vec<u16> = s.encode_utf16().collect(); let mut r = RECT { left: 0, top: 0, right: self.px(w), bottom: 0 };
         SelectObject(self.dc, self.fonts[f]); DrawTextW(self.dc, b.as_ptr() as _, b.len() as i32, &mut r, DT_WORDBREAK | DT_NOPREFIX | DT_CALCRECT); r.bottom * 96 / self.dpi + 1
     } }
-    pub fn width(&self, s: &str, f: usize) -> i32 { unsafe { let b: Vec<u16> = s.encode_utf16().collect(); let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 }; SelectObject(self.dc, self.fonts[f]); DrawTextW(self.dc, b.as_ptr() as _, b.len() as i32, &mut r, DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT); r.right * 96 / self.dpi + 1 } }
+    /// Empty text has no memory of its own, so Windows must never be asked about it.
+    pub fn width(&self, s: &str, f: usize) -> i32 { if s.is_empty() { return 0; } unsafe { let b: Vec<u16> = s.encode_utf16().collect(); let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 }; SelectObject(self.dc, self.fonts[f]); DrawTextW(self.dc, b.as_ptr() as _, b.len() as i32, &mut r, DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT); r.right * 96 / self.dpi + 1 } }
     fn k(&self) -> f32 { self.dpi as f32 / 96.0 }
     pub fn lines(&self, p: &[(f32, f32)], w: f32, c: u32, a: u32) { self.strokes(&[p], w, false, c, a) }
     /// Several lines as one layer, with a soft glow if asked.
