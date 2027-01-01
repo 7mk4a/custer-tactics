@@ -8,11 +8,10 @@ One Windows 10/11 file of about 1.4 MB, written in Rust. No installer. The first
 
 ## Coach Custer
 
-The app opens in full screen with the coach, a rat who reads the plan like a real one. He says how the game is going, explains the plan, tells each of the five players their job while the map shows only their route, then plays the steps. His face follows the score: he switches sides with a card, hugs you after three lost rounds and sleeps when you pause.
+The app opens in full screen with the coach, a rat who writes the whole plan at once: how the game is going, the idea and a job for each of the five players. Nothing to wait for. The plan plays on the map beside him. His face follows the score: he holds up a card when you switch sides, hugs you after three lost rounds and sleeps when you pause.
 
-- Click a player to hear their job again. Left and Right change the line, Space pauses, F11 switches to a small window.
-- He talks with the voice that comes with Windows. Turn it off on the page or in Settings > Coach.
-- With two monitors he opens on the second one. Mark the round with Alt+W or Alt+L in the game and he starts the next talk there by himself.
+- Point at a player to see only their route. Space plays or pauses, F11 switches to a small window.
+- With two monitors he opens on the second one. Mark the round with Alt+W or Alt+L in the game and the next plan is there straight away.
 
 The drawings are in `data/coach`. They belong to the project's owner and aren't covered by the MIT license.
 
