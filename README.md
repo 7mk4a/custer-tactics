@@ -71,7 +71,7 @@ Browsing needs no account. To publish, share results or report, people sign in w
 
 One pair is enough. With none, the server works without accounts. The self-hosted server below has no sign-in.
 
-Public tactics are checked by the app and by the server (`check` in `src/logic.rs`): a real name, at least three players who go somewhere, three different jobs in real words, no random letters, no links, not too big, and not a copy of another plan. An account can publish five a day and 50 in total. `/admin` can block a person and remove everything they published.
+The full check is switched off for now (`PICKY` in `src/logic.rs` and the Worker), so only links and oversized tactics are refused. When it is on, public tactics are checked by the app and by the server (`check` in `src/logic.rs`): a real name, at least three players who go somewhere, three different jobs in real words, no random letters, no links, not too big, and not a copy of another plan. An account can publish five a day and 50 in total. `/admin` can block a person and remove everything they published.
 
 ### On your own machine
 On a Linux machine, from this folder:

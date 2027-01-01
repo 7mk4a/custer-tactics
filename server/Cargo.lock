@@ -11,7 +11,7 @@ dependencies = [
 
 [[package]]
 name = "custer-tactics"
-version = "2.3.0"
+version = "3.8.2"
 dependencies = [
  "windows-sys",
 ]

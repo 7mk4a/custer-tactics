@@ -480,7 +480,7 @@ impl App {
 
     // ---- community ----
     /// Why a tactic can't go public yet.
-    fn unfit(&self, t: &Tactic) -> Option<String> { if let Some(w) = check(t, &self.maps) { return Some(w.into()); } let w = twin(t, &self.maps); self.ts.iter().find(|x| x.origin != Origin::Mine && x.map == t.map && x.attack == t.attack && twin(x, &self.maps) == w).map(|x| format!("It's the same plan as {}. Change what the players do.", x.name)) }
+    fn unfit(&self, t: &Tactic) -> Option<String> { if let Some(w) = check(t, &self.maps) { return Some(w.into()); } if !PICKY { return None; } let w = twin(t, &self.maps); self.ts.iter().find(|x| x.origin != Origin::Mine && x.map == t.map && x.attack == t.attack && twin(x, &self.maps) == w).map(|x| format!("It's the same plan as {}. Change what the players do.", x.name)) }
     /// Your key for the server in Settings. Every other server gets a key of its own, so none of them can act as you on this one.
     fn key(&self) -> String {
         let s = self.cfg.server.trim().trim_end_matches('/').to_lowercase(); if s == HOME.trim() { return self.cfg.key.clone(); }

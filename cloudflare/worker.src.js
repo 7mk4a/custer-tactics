@@ -73,15 +73,17 @@ const PAIRS = "3ffffff.11e4913.31e6f95.3767959.3ffffff.1e4931.11e7dd1.15e7911.3b
 const words = s => s.split(/[^\p{Alphabetic}]+/u).filter(w => w).map(w => w.toLowerCase());
 const plain = s => words(s).filter(w => w.length > 3 && /^[a-z]+$/.test(w));
 function mash(w) { const n = w.length; if (/(.)\1\1/.test(w) || !/[aeiouy]/.test(w) || new Set(w).size < 3) return true; let odd = 0; for (let i = 1; i < n; i++) if (!(PAIRS[w.charCodeAt(i - 1) - 97] >>> (w.charCodeAt(i) - 97) & 1)) odd++; return odd * 4 >= n && (odd > 1 || n < 7); }
+/** Whether a tactic also has to look like a real plan, and not repeat one. Off for now, like PICKY in src/logic.rs. */
+const PICKY = false;
 export function check(t) {
   const texts = [t.name, ...t.slots.map(s => s.text), ...t.steps, ...t.items.filter(i => i.kind === "X").map(i => i.text)];
-  if (Array.from(t.name).filter(c => /\p{Alphabetic}/u.test(c)).length < 3) return "Give it a real name.";
-  if (t.slots.filter(s => s.route.length > 1 || s.spots.length).length < 3) return "At least three players need to go somewhere.";
+  if (PICKY && Array.from(t.name).filter(c => /\p{Alphabetic}/u.test(c)).length < 3) return "Give it a real name.";
+  if (PICKY && t.slots.filter(s => s.route.length > 1 || s.spots.length).length < 3) return "At least three players need to go somewhere.";
   const own = new Set(t.slots.map(s => words(s.text)).filter(w => w.length > 1 && !(w.length < 6 && w[0] === "stay" && w[1] === "near")).map(w => w.join(" ")));
-  if (own.size < 3) return "Send three players to different places, or write them a job.";
+  if (PICKY && own.size < 3) return "Send three players to different places, or write them a job.";
   if (texts.some(s => ["://", "www.", ".com", "discord.gg"].some(x => s.toLowerCase().includes(x)))) return "Links aren't allowed.";
   const all = texts.flatMap(plain), bad = all.filter(mash).length, name = plain(t.name);
-  if (bad > 1 && bad * 4 >= all.length || name.length && name.every(mash)) return "Some of the text looks like random letters.";
+  if (PICKY && (bad > 1 && bad * 4 >= all.length || name.length && name.every(mash))) return "Some of the text looks like random letters.";
   if (new TextEncoder().encode(body(t)).length > 16000) return "It's too big to publish. Erase some drawings.";
   return "";
 }
@@ -209,7 +211,7 @@ async function answer(req, env) {
     const t = parse(text).pop(); if (!t) return say(400, "That isn't a complete tactic.\n"); const why = check(t); if (why) return say(400, why + "\n"); if (acct) t.author = acct.name; const code = id(t), twn = twin(t), text1 = write(t), low = text1.toLowerCase();
     if ((env.BLOCKED_WORDS ?? "").toLowerCase().split(",").map(w => w.trim()).some(w => w && low.includes(w))) return say(400, "Some of the words aren't allowed here.\n");
     const was = await db.prepare("SELECT owner FROM tactics WHERE id = ?").bind(code).first(); if (was) return was.owner === me ? say(200, "Already public.\n") : say(409, "Someone already published this tactic.\n");
-    if (BUILTIN.has(twn.slice(8))) return say(409, "That plan is already built in.\n"); if (await db.prepare("SELECT id FROM twins WHERE twin = ?").bind(twn).first()) return say(409, "Someone already published this plan under another name.\n");
+    if (PICKY && BUILTIN.has(twn.slice(8))) return say(409, "That plan is already built in.\n"); if (PICKY && await db.prepare("SELECT id FROM twins WHERE twin = ?").bind(twn).first()) return say(409, "Someone already published this plan under another name.\n");
     if (today.made >= 5) return say(403, "That's five new tactics today. More tomorrow.\n");
     const n = await db.prepare("SELECT (SELECT COUNT(*) FROM tactics WHERE owner = ?1) AS mine, (SELECT MAX(n) FROM tactics) AS last").bind(me).first(); if (n.mine >= 50 || (n.last ?? 0) >= 100000) return say(403, "You've reached the limit of public tactics.\n");
     await db.batch([db.prepare("INSERT OR IGNORE INTO tactics (id, owner, text) VALUES (?, ?, ?)").bind(code, me, text1), db.prepare("INSERT OR IGNORE INTO twins (twin, id) VALUES (?, ?)").bind(twn, code), stale(db, 2), ...(acct ? [used("made")] : [])]); return say(200, "Published.\n");
