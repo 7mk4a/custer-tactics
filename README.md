@@ -19,12 +19,16 @@ The drawings are in `data/coach`. They belong to the project's owner and aren't 
 
 Coach, Create and Library share one workspace: panel on the left, the map in the middle, and your agents along the bottom.
 
-1. Run `CusterTactics.exe`. On Coach, pick the map and side on the left. Click one of your five agents at the bottom to swap them, and mark which one is you.
-2. Read the coach's bubble. Three plans are on the left; click one to open it.
+1. Run `CusterTactics.exe`. The coach asks which map you're playing and shows the best team for it: the agents pros picked most there, or a balanced team where there's no recent data.
+2. Play that team, or choose your own five. He tells you what's missing while you pick, then writes three plans for exactly those agents: who does what, with which of their own abilities, and with whom. Swap one agent at the bottom and everything is planned again.
 3. After a round press `Alt+W` if you won or `Alt+L` if you lost. The plan gets a rating and the next three appear. `Alt+N` gives another plan and `Alt+T` opens the overlay.
 4. After the game open Review, mark what went wrong in lost rounds, and read the brief.
 
 To see the overlay over the game, set VALORANT to Windowed Fullscreen. Shortcuts, monitor, colours, sizes, speed and camera are in Settings.
+
+## How a plan is made
+
+Routes come from the tactics in `src/tactics.txt`. `src/plan.rs` picks the ones that suit the team (smokes, flashes, scans, traps, fast duelists), gives every agent a job from `src/play.txt`, connects the jobs to each other and places the abilities on the map at their real size. It runs on your PC and always gives the same team the same plan. Your own tactics are never rewritten.
 
 ## Create a tactic
 

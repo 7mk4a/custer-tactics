@@ -1,0 +1,99 @@
+//! Writes a plan for five exact agents. The routes come from the built-in tactics; who does what, with which ability
+//! and together with whom is worked out from the team, so a different agent changes the whole plan.
+use crate::*;
+
+/// What a team is good at, counted from its abilities.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Team { pub smokes: i32, pub walls: i32, pub flashes: i32, pub scans: i32, pub traps: i32, pub divers: i32, pub duelists: i32, pub sentinels: i32, pub controllers: i32, pub initiators: i32 }
+pub fn team(a: &[usize]) -> Team {
+    let all = agents(); let mut t = Team::default();
+    for &i in a { let n = all[i].name; for k in &abilities()[i].kit { match k.kind { 'S' => t.smokes += match n { "Jett" => 0, "Cypher" | "Harbor" | "Viper" => 1, _ => 2 }, 'W' => t.walls += 1, 'F' => t.flashes += 1, 'R' => t.scans += 1, 'T' => t.traps += 1, _ => {} } }
+        if matches!(n, "Jett" | "Raze" | "Neon" | "Waylay" | "Yoru") { t.divers += 1; } match all[i].role { 'E' => t.duelists += 1, 'S' => t.sentinels += 1, 'C' => t.controllers += 1, _ => t.initiators += 1 } }
+    t
+}
+/// One honest line about a team while it's being picked.
+pub fn advice(a: &[usize]) -> String {
+    let t = team(a); let n = a.len(); let left = 5 - n.min(5); if n == 0 { return "Pick five. Your first pick is you.".into(); }
+    let s = if t.controllers == 0 { if left == 0 { "No controller. I'll plan without real smokes, so we go slower." } else { "Nobody smokes yet. Take a controller." } } else if t.duelists == 0 { if left == 0 { "No duelist. Fine, we go in as pairs." } else { "Who goes in first? Take a duelist." } } else if t.scans + t.flashes == 0 || t.initiators == 0 { if left == 0 { "No initiator, so we clear corners by hand." } else { "Someone has to find them. Take an initiator." } } else if t.sentinels == 0 { if left == 0 { "No sentinel. Everyone watches the flank." } else { "A sentinel would watch our back." } } else if left == 0 { "Good mix! Every job is covered." } else { "Nice so far. Now take whoever you play best." };
+    if left == 0 { s.into() } else { format!("{s} {left} to go.") }
+}
+/// How well a built-in tactic suits a team, from what its name and idea say it is.
+pub fn taste(t: &Tactic, m: &Map, a: &[usize; 5]) -> i32 {
+    let q = team(a); let s = format!("{} {}", t.name, t.idea).to_lowercase(); let has = |w: &[&str]| w.iter().any(|w| s.contains(w)); let mut v = 0;
+    if t.attack { if has(&["fast", "rush", "wave"]) { v += (q.divers - 1) * 9 + q.flashes * 2 - q.sentinels * 5; } if has(&["split", "pinch", "both", "together"]) { v += q.smokes * 2 + q.flashes * 2; } if has(&["default", "slow", "patient", "decide"]) { v += q.sentinels * 7 + q.scans * 3 - q.divers * 4; } if has(&["fake", "surprise", "pressure"]) { v += q.divers * 3 + q.traps; }
+        let need = from_words(t, m).iter().filter(|i| i.kind == 'S').count() as i32; v -= (need - q.smokes - q.walls).max(0) * 12; }
+    else { if has(&["push", "aggression", "fight", "contest", "early", "heavy"]) { v += q.duelists * 5 + q.flashes * 2 - q.sentinels * 2; } if has(&["retake"]) { v += q.initiators * 5 + q.smokes; } if has(&["2-1-2", "anchor", "hold", "trap", "denied", "crossfire", "delay"]) { v += q.sentinels * 6 + q.traps * 2; } if has(&["stack", "three"]) { v += q.scans * 3; } }
+    // the same team always gets the same answer, another team a different one
+    let h = a.iter().fold(0u32, |h, &i| h.wrapping_add((i as u32 + 3).wrapping_mul(2654435761))).wrapping_add(t.name.bytes().fold(7u32, |h, b| h.wrapping_mul(31) + b as u32)); v + (h >> 7) as i32 % 13
+}
+/// A real look at the enemy, not a camera or turret that guards a place.
+fn scan(a: usize) -> Option<&'static Ability> { tool_of(a, 'R').filter(|k| k.look == "scan" && !k.stays) }
+/// The ability that helps someone else get in: a flash if there is one, else a scan. Initiators come first.
+fn opener(team: &[usize; 5], order: &[usize], not: usize) -> Option<(usize, &'static Ability)> { let find = |f: &dyn Fn(usize) -> Option<&'static Ability>| order.iter().filter(|&&i| i != not).find_map(|&i| f(team[i]).map(|a| (i, a))); find(&|a| tool_of(a, 'F')).or_else(|| find(&scan)) }
+fn unit(a: (f32, f32), b: (f32, f32)) -> (f32, f32) { let (x, y) = (b.0 - a.0, b.1 - a.1); let l = (x * x + y * y).sqrt(); if l < 1.0 { (1.0, 0.0) } else { (x / l, y / l) } }
+
+/// Turns a built-in tactic into the plan of these five. `team[i]` is the agent of player i.
+pub fn tailor(t: &Tactic, m: &Map, team: &[usize; 5]) -> Tactic {
+    if t.origin != Origin::BuiltIn { return t.clone(); }
+    let all = agents(); let roles = team.map(|a| all[a].role); let job = assign_team(t, &roles, None).0; let mut who = [0usize; 5]; for i in 0..5 { who[job[i]] = team[i]; } // who[slot] = agent
+    let words = from_words(t, m); let node = |p: (i32, i32)| m.nodes.iter().position(|n| (n.1, n.2) == p).unwrap_or(0); let of = |k: char| words.iter().filter(|i| i.kind == k).map(|i| node(i.pts[0])).collect::<Vec<usize>>();
+    let home = m.node("Atk").unwrap_or(0); let site = m.node(&format!("{} Site", t.site)); let next = |a: usize| -> Vec<usize> { m.edges.iter().filter_map(|&(x, y)| if x == a { Some(y) } else if y == a { Some(x) } else { None }).filter(|&x| !matches!(m.nodes[x].0.as_str(), "Atk" | "Def")).collect() };
+    let used: Vec<usize> = t.slots.iter().flat_map(|s| s.route.iter().copied()).collect(); let last = |s: usize| *t.slots[s].route.last().unwrap(); let lead = t.slots.iter().position(|s| s.role == 'E').unwrap_or(0); let pair = t.slots.iter().position(|s| s.role == 'X').unwrap_or(4);
+    // the two places worth closing: what the tactic names, or the doors of the site nobody uses
+    let goal = site.unwrap_or(last(lead)); let foe = m.node(if t.attack { "Def" } else { "Atk" }).unwrap_or(0); let far = |x: usize| m.path(x, foe).len(); let mut close = of('S'); if t.attack { close.retain(|x| !used.contains(x)); }
+    for from in [goal, last(lead), last(pair)] { let mut v: Vec<usize> = next(from).into_iter().filter(|x| !close.contains(x) && !used.contains(x) && far(*x) <= far(from) && !(t.attack && m.nodes[*x].0.ends_with(" Site"))).collect(); v.sort_by_key(|&x| far(x)); for x in v { if close.len() < 2 && !close.contains(&x) { close.push(x); } } } if close.is_empty() { close.extend(next(goal).into_iter().min_by_key(|&x| far(x))); } if close.is_empty() { close.push(goal); } close.truncate(2);
+    let look = of('R').first().copied().unwrap_or(site.filter(|_| t.attack).unwrap_or(last(lead))); let traps: Vec<(usize, usize)> = words.iter().filter(|i| i.kind == 'T').map(|i| (i.who, node(i.pts[0]))).collect();
+    let choke = |s: usize| traps.iter().find(|x| x.0 == s).map(|x| x.1).unwrap_or_else(|| { let p = m.path(last(s), home); if p.len() > 2 { p[1] } else { last(s) } });
+    // real smokes are shared out between whoever has them
+    let smokers: Vec<usize> = (0..5).filter(|&s| all[who[s]].role == 'C' && tool_of(who[s], 'S').is_some()).collect(); let share = |s: usize| -> Vec<usize> { match smokers.iter().position(|x| *x == s) { Some(k) if smokers.len() > 1 => vec![close[k.min(close.len() - 1)]], _ => close.clone() } };
+    let name = |i: usize| m.nodes[i].0.as_str(); let list = |v: &[usize]| if v.len() > 1 && v[0] != v[1] { format!("{} and {}", name(v[0]), name(v[1])) } else { name(v[0]).to_string() };
+    let side = if t.attack { "A" } else { "D" }; let mut out = t.clone(); out.items.clear(); let mut busy: Vec<(i32, i32)> = vec![]; let slot = |r: char, d: usize| t.slots.iter().position(|s| s.role == r).unwrap_or(d); let (eyes, mid, rear) = (slot('I', 1), slot('C', 2), slot('S', 3)); let by = opener(&who, &[eyes, mid, pair, rear, lead], lead); let call = |s: usize| all[who[s]].name;
+    for s in 0..5 { let a = who[s]; let n = all[a].name; let Some(row) = include_str!("play.txt").lines().filter(|l| !l.starts_with('#')).map(|l| l.split('|').collect::<Vec<_>>()).find(|p| p.len() == 4 && p[0] == n && p[1] == side) else { continue };
+        let go = last(s); let r = &t.slots[s].route; let via = if r.len() > 1 { r[r.len() - 2] } else { go }; let via = if via == home { go } else { via }; let mine = share(s); let (s1, s2) = (mine[0], *mine.last().unwrap()); let friend = all[who[if s == lead { pair } else { lead }]].name; let back = t.attack && t.slots[s].role == 'S';
+        let text = if back { match tool_of(a, 'T').or(tool_of(a, 'R').filter(|k| k.stays)) { Some(k) => format!("Hold {} with {} so nobody gets behind {}.", name(go), k.name, call(pair)), None => match tool_of(a, 'S').filter(|_| smokers.contains(&s)) { Some(k) => format!("Watch {} for the flank. {} on {} when {} goes.", name(go), k.name, list(&mine), call(pair)), None => format!("Watch {} for the flank. Don't fight alone, call it to {}.", name(go), call(pair)) } } }
+            else { let mut x = row[2].to_string(); if s1 == s2 { x = x.replace("High Tide to cut off {s2}", "High Tide to cover {lead}").replace(", Poison Cloud on {s2}", ""); } if go == via { x = x.replace("{via}", "the way in"); }
+                x = x.replace("{go}", name(go)).replace("{via}", name(via)).replace("{see}", name(look)).replace("{choke}", name(choke(s))).replace("{smoke}", &list(&mine)).replace("{s1}", name(s1)).replace("{s2}", name(s2)).replace("{lead}", friend);
+                let tail = match (t.attack, s) { (true, s) if s == eyes => match smokers.iter().find(|q| **q != s) { Some(&q) => format!("Wait for {}'s smokes.", call(q)), None => format!("Go with {}.", call(mid)) }, (true, s) if s == pair => format!("{}{} has your back.", if x.contains(friend) { String::new() } else { format!("Trade {friend}, ") }, call(rear)), (true, _) => String::new(),
+                    (_, s) if s == lead => format!("{} trades you.", call(pair)), (_, s) if s == pair => format!("Rotate to {} first.", call(rear)), (_, s) if s == rear => format!("{} comes if you call.", call(lead)), (_, s) if s == eyes => format!("Tell {} what you see.", call(mid)), _ => format!("{} tells you when.", call(eyes)) };
+                let x = if s == lead && t.attack { match by { Some((b, k)) => format!("Go on {}'s {}. {x}", call(b), k.name), None => format!("No flash or scan, so swing with {friend}. {x}") } } else { x }; if tail.is_empty() { x } else { format!("{x} {tail}") } };
+        out.slots[s].agent = Some(a); out.slots[s].text = text;
+        // and the same abilities on the map, at their real size
+        let uses: Vec<String> = if back { let k = ['T', 'R'].iter().find_map(|&k| abilities()[a].kit.iter().position(|q| q.kind == k && (k == 'T' || q.stays))); match k { Some(k) => vec![format!("{}>go:0", ["C", "Q", "E", "X"][k])], None if smokers.contains(&s) => row[3].split(';').filter(|u| u.contains(">s")).map(String::from).collect(), None => vec![] } } else { row[3].split(';').map(String::from).collect() };
+        for u in uses { let Some((k, rest)) = u.split_once('>') else { continue }; let (pl, st) = rest.split_once(':').unwrap_or((rest, "1")); let Some(k) = ["C", "Q", "E", "X"].iter().position(|q| *q == k) else { continue }; let step: usize = st.parse().unwrap_or(1); let ab = &abilities()[a].kit[k];
+            let spots: Vec<usize> = match pl { "go" => vec![go], "via" => vec![via], "see" => vec![look], "choke" => vec![choke(s)], "s1" => vec![s1], "s2" if s1 == s2 => continue, "s2" => vec![s2], _ => { let mut v = mine.clone(); v.dedup(); v } };
+            for at in spots { let c = m.at(at); let from = if t.attack { if at == go && via != go { m.at(via) } else if at == via && via != go { let g = m.at(go); (2.0 * c.0 - g.0, 2.0 * c.1 - g.1) } else { m.at(last(lead)) } } else { let h = m.at(go); if at == go { let q = m.at(choke(s)); (2.0 * c.0 - q.0, 2.0 * c.1 - q.1) } else { h } }; let d = unit(from, c); let side = (-d.1, d.0); let met = m.metre();
+                let n = busy.iter().filter(|b| (b.0 as f32 - c.0).abs() + (b.1 as f32 - c.1).abs() < 24.0).count() as f32; let c = if n > 0.0 { let q = (n * 2.4).sin_cos(); (c.0 + q.0 * 22.0, c.1 + q.1 * 22.0) } else { c }; busy.push((c.0 as i32, c.1 as i32));
+                let pts = match ab.shape { Shape::Across(l) => vec![c, (c.0 + side.0 * l * met * 0.5, c.1 + side.1 * l * met * 0.5)], Shape::Ahead(_) => { let h = 9.0 * met; vec![(c.0 - side.0 * h, c.1 - side.1 * h), (c.0 + side.0 * h, c.1 + side.1 * h)] } s if s.turns() => { let l = (s.reach() * met).min(if at == via && via != go { let g = m.at(go); ((g.0 - c.0).powi(2) + (g.1 - c.1).powi(2)).sqrt().max(30.0) } else { 1e9 }); vec![c, (c.0 + d.0 * l, c.1 + d.1 * l)] } _ => vec![c] };
+                out.items.push(Item { step, kind: 'Z', who: s, pts: pts.into_iter().map(|p| ((p.0 as i32).clamp(LOW, HIGH), (p.1 as i32).clamp(LOW, HIGH))).collect(), text: format!("{}:{k}", abilities()[a].name), keep: None, foe: false }); } }
+    }
+    // what the steps and the idea say also depends on the team
+    let l = all[who[lead]].name; let scan = (0..5).find_map(|s| scan(who[s]).map(|k| (all[who[s]].name, k.name))); let smoke = smokers.first().map(|&s| all[who[s]].name); let target = match site { Some(_) => format!("{} site", t.site), None => "Mid".into() };
+    out.steps = if t.attack { vec![match scan { Some((n, k)) => format!("{n}'s {k} looks at {} first.", name(look)), None => format!("No scan: clear {} by hand.", name(look)) }, match (smoke, by) { (Some(s), Some((b, k))) if all[who[b]].name != s => format!("{s} smokes. {l} goes in on {}'s {}.", all[who[b]].name, k.name), (Some(s), _) => format!("{s} closes {}, then {l} goes in.", list(&close)), _ => format!("No smokes: {l} goes in with {}.", all[who[pair]].name) }] }
+        else { vec![match scan { Some((n, k)) => format!("Set up. {n}'s {k} watches {}.", name(look)), None => "Set up and listen. Nobody can scan.".into() }, match smoke { Some(s) => format!("They commit: {s} smokes, everyone to {target}."), None => format!("They commit: everyone to {target}, retake together.") }] };
+    let q = crate::plan::team(team); let twist = if t.attack { if q.controllers == 0 { format!("No smokes, so {l} waits for contact first.") } else if let Some((b, k)) = by { format!("{l} opens it with {}'s {}.", all[who[b]].name, k.name) } else { format!("{l} and {} go in as a pair.", all[who[pair]].name) } } else if q.sentinels > 1 { "Two sentinels: let them walk into it.".into() } else if q.sentinels == 0 { format!("No sentinel, so {l} fights early and we retake.") } else { let s = (0..5).find(|&s| all[who[s]].role == 'S').unwrap_or(0); format!("{} slows them, {l} gets the first fight.", all[who[s]].name) };
+    out.idea = format!("{} {twist}", t.idea); out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn who(n: [&str; 5]) -> [usize; 5] { let a = agents(); n.map(|n| a.iter().position(|a| a.name == n).unwrap()) }
+    fn built(m: &[Map]) -> Vec<Tactic> { parse_tactics(include_str!("tactics.txt"), m, Origin::BuiltIn) }
+    #[test] fn every_agent_has_both_jobs() { for a in agents() { for s in ["A", "D"] { let l: Vec<&str> = include_str!("play.txt").lines().filter(|l| l.starts_with(&format!("{}|{s}|", a.name))).collect(); assert_eq!(l.len(), 1, "{} {s}", a.name); let p: Vec<&str> = l[0].split('|').collect();
+        let kit = &abilities()[agents().iter().position(|x| x.name == a.name).unwrap()].kit; for u in p[3].split(';') { let k = ["C", "Q", "E", "X"].iter().position(|q| *q == &u[..1]).unwrap(); let n = kit[k].name; assert!(p[2].contains(n) || matches!((a.name, n), ("Hush", "Flow") | ("Raze", "Boom Bot") | ("Neon", "Relay Bolt")), "{} says nothing about {n}", a.name); } } } }
+    #[test] fn any_team_gets_a_clean_plan() {
+        let m = maps(); let ts = built(&m); let n = agents().len(); let mut seed = 7usize;
+        for t in &ts { for _ in 0..40 { let mut a = [0; 5]; for k in 0..5 { loop { seed = (seed * 1103515245 + 12345) & 0x7fffffff; let x = (seed >> 9) % n; if !a[..k].contains(&x) { a[k] = x; break; } } }
+            let p = tailor(t, &m[t.map], &a); for s in &p.slots { let x = &s.text; assert!(!x.contains(['{', '}', '|']) && x.ends_with('.') && x.len() > 12, "{x}"); assert!(x.chars().count() <= 122, "{} {x}", x.len()); assert!(a.contains(&s.agent.unwrap())); }
+            assert!(p.idea.chars().count() <= 130, "{}", p.idea); for s in &p.steps { assert!(s.chars().count() <= 90 && !s.contains('{'), "{s}"); } assert!(p.items.len() >= 4); for i in &p.items { assert!(i.ability().is_some()); let an = i.text.split(':').next().unwrap(); assert_eq!(an, abilities()[p.slots[i.who].agent.unwrap()].name); }
+            // everyone keeps the job the plan gave them
+            let j = assign_team(&p, &a.map(|i| agents()[i].role), Some(&a)).0; for i in 0..5 { assert_eq!(p.slots[j[i]].agent, Some(a[i])); } } }
+    }
+    #[test] fn one_new_agent_changes_the_plan_for_everyone() {
+        let m = maps(); let ts = built(&m); let (mut more, mut all) = (0, 0); let a = who(["Neon", "Sova", "Omen", "Chamber", "Yoru"]);
+        for t in &ts { let p = tailor(t, &m[t.map], &a); for (k, n) in [(0, "Raze"), (1, "Breach"), (2, "Viper"), (3, "Cypher"), (4, "Skye")] { let mut b = a; b[k] = who([n; 5])[0]; let q = tailor(t, &m[t.map], &b); let texts = |p: &Tactic| p.slots.iter().map(|s| s.text.clone()).collect::<Vec<_>>(); let changed = texts(&p).iter().filter(|x| !texts(&q).contains(x)).count(); assert!(changed >= 2, "{} {n}: {:?}", p.name, texts(&q)); all += 1; more += (changed >= 3) as i32; } }
+        println!("{more} of {all} change three jobs or more");
+    }
+    #[test] fn advice_sees_what_is_missing() { assert!(advice(&[]).contains("first pick is you")); assert!(advice(&who(["Jett", "Raze", "Sova", "Sage", "Cypher"])).contains("No controller")); assert!(advice(&who(["Jett", "Omen", "Sova", "Sage", "Cypher"])).contains("Good mix")); }
+    #[test] #[ignore] fn show() { let m = maps(); let ts = built(&m); for a in [["Neon", "Sova", "Omen", "Chamber", "Yoru"], ["Neon", "Breach", "Omen", "Chamber", "Yoru"], ["Jett", "Reyna", "Sage", "Cypher", "Phoenix"], ["Raze", "Skye", "Viper", "Harbor", "Killjoy"]] { for t in ts.iter().filter(|t| m[t.map].name == "Haven") { let p = tailor(t, &m[t.map], &who(a)); println!("\n{} / {} / taste {}\n  {}\n  {:?}", p.name, a.join(" "), taste(t, &m[t.map], &who(a)), p.idea, p.steps); for s in &p.slots { println!("   {} {:9} {}", s.role, agents()[s.agent.unwrap()].name, s.text); } } } }
+}

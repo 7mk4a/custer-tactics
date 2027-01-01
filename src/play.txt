@@ -1,0 +1,61 @@
+# agent|A attack or D defence|what to do|abilities on the map: slot>place:step. Places: go via site s1 s2 see choke. Words in {} are filled in for the map and the team.
+Hush|A|Flashbulb into {go}, then push in with Flow.|Q>go:1;C>via:1
+Hush|D|Flashbulb when they enter {choke}. One fight, then fall back to {go}.|Q>choke:1
+Iso|A|Undercut into {go}, then walk in behind Contingency.|Q>via:1;C>go:1
+Iso|D|Hold {go} with Double Tap ready. Undercut through {choke}.|Q>choke:1
+Jett|A|Tailwind into {go} and take the first fight.|E>via:1
+Jett|D|One pick from {go}, then Tailwind out. Don't stay.|E>go:1
+Neon|A|Fast Lane to {go}, sprint through it, Relay Bolt the corner.|C>via:1;Q>go:1
+Neon|D|Fight {choke} early, then sprint back to {go}.|Q>choke:0
+Phoenix|A|Curveball into {go}, then fight off your own Hot Hands.|E>go:1;Q>via:1
+Phoenix|D|Curveball {choke}, close it with Hot Hands, hold {go}.|E>choke:0;Q>choke:1
+Raze|A|Boom Bot through {via}, Paint Shells on {go}, then Blast Pack in.|C>via:0;E>go:1
+Raze|D|Paint Shells into {choke} as soon as they get loud.|C>go:0;E>choke:1
+Reyna|A|Leer over {go}, take the duel, Dismiss out if it goes bad.|C>go:1
+Reyna|D|Leer at {choke}, one duel, then Dismiss back to {go}.|C>choke:0
+Waylay|A|Saturate {go}, Lightspeed in, Refract back if it's stacked.|C>go:1;Q>via:1
+Waylay|D|Peek {choke} and Refract home. Saturate the push.|E>go:0;C>choke:1
+Yoru|A|Leave GATECRASH at {via}, BLINDSIDE {go}, then show up there.|E>via:0;Q>go:1
+Yoru|D|FAKEOUT toward {choke}, BLINDSIDE when they bite.|C>go:0;Q>choke:1
+Breach|A|Fault Line and Flashpoint through {go} for {lead}.|E>via:1;Q>go:1
+Breach|D|Fault Line into {choke} on contact, Aftershock the corner.|E>go:1;C>choke:1
+Fade|A|Haunt over {see} first, then Seize whoever hides there.|E>see:0;Q>see:1
+Fade|D|Haunt {see} early. Seize the first ones at {choke}.|E>see:0;Q>choke:1
+Gekko|A|Dizzy over {go} for {lead}, then send Wingman to plant.|E>go:1;Q>via:1
+Gekko|D|Dizzy at {choke}, Mosh Pit to stop the rush.|E>choke:0;C>choke:1
+KAY/O|A|ZERO/point on {see} first, then FLASH/drive for {lead}.|E>see:0;Q>go:1
+KAY/O|D|ZERO/point at {see} early. FRAG/ment when they group up.|E>see:0;C>choke:1
+Skye|A|Trailblazer through {via}, then Guiding Light for {lead}.|Q>via:0;E>go:1
+Skye|D|Trailblazer to {choke} early, Guiding Light for the retake.|Q>choke:0;E>go:1
+Sova|A|Recon Bolt over {see}, then Shock Bolt where they hide.|E>see:0;Q>see:1
+Sova|D|Recon Bolt at {see} early, Shock Bolt to stop the push.|E>see:0;Q>choke:1
+Tejo|A|Guided Salvo on {see}, Special Delivery as {lead} goes in.|E>see:0;Q>go:1
+Tejo|D|Stealth Drone to {choke} early, Guided Salvo when they commit.|C>choke:0;E>choke:1
+Astra|A|Nebula on {smoke}. Gravity Well on {go} for {lead}.|E>s:1;C>go:1
+Astra|D|Gravity Well at {choke}, Nebula on {smoke} when they come.|C>choke:0;E>s:1
+Brimstone|A|Sky Smoke on {smoke}. Stim Beacon for {lead}.|E>s:1;C>via:1
+Brimstone|D|Sky Smoke on {smoke} on contact, Incendiary to hold {choke}.|E>s:1;Q>choke:1
+Clove|A|Ruse on {smoke}, then go in second and trade {lead}.|E>s:1
+Clove|D|Ruse on {smoke} on contact. Keep fighting near {go}.|E>s:1
+Harbor|A|Cove on {s1}, High Tide to cut off {s2}.|E>s1:1;Q>s2:1
+Harbor|D|High Tide across {choke}, Cove on {go} for the retake.|Q>choke:0;E>go:1
+Miks|A|Waveform on {smoke}, M-pulse when {lead} goes.|E>s:1;C>go:1
+Miks|D|Waveform on {smoke} on contact, M-pulse into {choke}.|E>s:1;C>choke:1
+Omen|A|Dark Cover on {smoke}, then Paranoia through {go} for {lead}.|E>s:1;Q>via:1
+Omen|D|Dark Cover on {smoke} on contact, Paranoia through {choke}.|E>s:1;Q>go:1
+Viper|A|Toxic Screen across {s1}, Poison Cloud on {s2}. Stay for the plant.|E>s1:1;Q>s2:1
+Viper|D|Toxic Screen across {choke}, Snake Bite when they cross it.|E>choke:0;C>choke:1
+Chamber|A|Hold the long angle at {go}. Rendezvous is your way out.|E>go:0
+Chamber|D|One pick from {go}, then Rendezvous out. Trademark watches {choke}.|E>go:0;C>choke:0
+Cypher|A|Trapwire {via} behind the team, Spycam over {go}.|C>via:0;E>go:0
+Cypher|D|Trapwire {choke}, Spycam over {go}. Stay alive and call.|C>choke:0;E>go:0
+Deadlock|A|GravNet on {go} as {lead} goes, then Barrier Mesh against the retake.|E>go:1;C>via:1
+Deadlock|D|Sonic Sensor at {choke}, Barrier Mesh when it goes off.|Q>choke:0;C>choke:1
+Killjoy|A|Turret at {via} for the flank, Nanoswarm on {go} for the plant.|E>via:0;C>go:1
+Killjoy|D|Alarmbot and Turret at {choke}, Nanoswarm on {go}.|Q>choke:0;E>go:0;C>go:1
+Sage|A|Barrier Orb to cut off {s1}, Slow Orb on {go}, heal {lead}.|C>s1:1;Q>go:1
+Sage|D|Barrier Orb in {choke}, Slow Orb behind it, heal who fights.|C>choke:0;Q>choke:1
+Veto|A|Interceptor near {go} for {lead}, Chokehold behind you.|E>go:1;Q>via:0
+Veto|D|Chokehold at {choke}, Interceptor near {go}.|Q>choke:0;E>go:0
+Vyse|A|Arc Rose at {go} for {lead}, Razorvine behind you.|E>go:1;C>via:0
+Vyse|D|Shear at {choke} to split them, Razorvine behind it.|Q>choke:0;C>choke:1

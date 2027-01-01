@@ -2,6 +2,7 @@
 //! No Windows code here, so it can be tested anywhere.
 pub mod raster;
 pub mod coach;
+pub mod plan;
 use std::collections::{HashMap, VecDeque};
 
 pub const ROLES: [(char, &str); 5] = [('E', "Entry"), ('I', "Initiator"), ('C', "Controller"), ('S', "Sentinel"), ('X', "Flex")];
@@ -359,10 +360,10 @@ impl Game {
 }
 
 /// Best three plans for the coming round, as (tactic index, fit).
-pub fn suggest(ts: &[Tactic], ids: &[u64], g: &Game, roles: &[char; 5], rt: &Ratings) -> Vec<(usize, i32)> {
+pub fn suggest(ts: &[Tactic], ids: &[u64], g: &Game, roles: &[char; 5], rt: &Ratings, maps: &[Map]) -> Vec<(usize, i32)> {
     let atk = g.attacking();
     let mut v: Vec<(i32, usize, i32)> = ts.iter().enumerate().filter(|(_, t)| t.map == g.map && t.attack == atk).map(|(i, t)| {
-        let fit = assign(t, roles).1;
+        let suits = plan::taste(t, &maps[t.map], &g.agents); let fit = (assign(t, roles).1 * 7 / 10 + suits).clamp(20, 99);
         let r = rt.total(ids[i]);
         let mut s = fit + ((r.up + 2) as i32 * 100 / (r.up + r.down + 4) as i32 - 50);
         for (ago, x) in g.rounds.iter().rev().filter(|x| x.attack == atk).take(4).enumerate() {
@@ -503,10 +504,10 @@ mod tests {
     #[test] fn plans_change_and_learn() {
         let (m, t, i) = lib(); let r = rolesof(["Neon", "Fade", "Omen", "Chamber", "Sage"]);
         let mut g = Game { map: m.iter().position(|m| m.name == "Sunset").unwrap(), first_attack: true, ..Default::default() }; let mut rt = Ratings::default();
-        let a = suggest(&t, &i, &g, &r, &rt); assert_eq!(a.len(), 3);
+        let a = suggest(&t, &i, &g, &r, &rt, &maps()); assert_eq!(a.len(), 3);
         let x = &t[a[0].0]; g.rounds.push(Round { tactic: i[a[0].0], name: x.name.clone(), site: x.site.clone(), attack: true, won: false, why: 0, first: 0 });
-        let b = suggest(&t, &i, &g, &r, &rt); assert_ne!(a[0].0, b[0].0); assert_ne!(t[b[0].0].site, x.site);
-        g.rounds.clear(); rt.mine.insert(i[a[2].0], Rate { up: 9, down: 0 }); assert_eq!(suggest(&t, &i, &g, &r, &rt)[0].0, a[2].0);
+        let b = suggest(&t, &i, &g, &r, &rt, &maps()); assert_ne!(a[0].0, b[0].0); assert_ne!(t[b[0].0].site, x.site);
+        g.rounds.clear(); rt.mine.insert(i[a[2].0], Rate { up: 9, down: 0 }); assert_eq!(suggest(&t, &i, &g, &r, &rt, &maps())[0].0, a[2].0);
     }
     #[test] fn sides_and_end() {
         let mut g = Game { first_attack: true, ..Default::default() }; let r = |won| Round { tactic: 0, name: "p".into(), site: "A".into(), attack: true, won, why: 1, first: 2 };

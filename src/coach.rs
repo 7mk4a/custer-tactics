@@ -14,7 +14,7 @@ pub fn mood(g: &Game, map: &str) -> (usize, String) {
     (pose(p), s)
 }
 /// Every player's job, in the order of the team. `jobs[i]` is the job of player i.
-pub fn jobs(t: &Tactic, jobs: &[usize; 5], names: &[&str; 5]) -> [String; 5] { std::array::from_fn(|i| t.slots.get(jobs[i]).map_or(String::new(), |s| end(&if t.origin == Origin::BuiltIn { job_text(&s.text, names[i]) } else { s.text.clone() }))) }
+pub fn jobs(t: &Tactic, jobs: &[usize; 5], names: &[&str; 5]) -> [String; 5] { std::array::from_fn(|i| t.slots.get(jobs[i]).map_or(String::new(), |s| end(&if t.origin == Origin::BuiltIn && s.agent.is_none() { job_text(&s.text, names[i]) } else { s.text.clone() }))) }
 
 #[cfg(test)]
 mod tests {
