@@ -44,11 +44,23 @@ Routes come from the tactics in `src/tactics.txt`, and the places to hold or ret
 - **Abilities:** the four beside the map are that agent's own, with the real icon and size. Click to place, or drag to aim walls, cones and lines.
 - **Steps:** up to ten. The gear has speed, repeat, camera, copy and remove a step.
 - **Tools:** move, pen, arrow, text, erase, three sizes of view, spike and six markers. Pick something on the map to delete it or keep it for later steps.
-- **Private** stays on this PC; you can still give someone its code. **Public** can be seen, rated and copied by anyone on your community server.
+- **Private** stays on this PC; you can still give someone its code. **Public** can be seen, rated and copied by everyone on the same community server.
 
 ## Community server
-Public tactics need a server that you run. None is provided. Without one, everything else works and tactics can be shared as codes.
+Public tactics need a server. Until one is built in, everything else works and tactics can be shared as codes. There are two versions with the same rules. Use one.
 
+### On Cloudflare, free
+`cloudflare/worker.js` is the whole server in one file.
+
+1. Workers & Pages > Create application > Start with Hello World. Name it `custer-tactics` and deploy.
+2. D1 SQL database > Create database. Name it `custer`.
+3. In the Worker, Bindings > Add binding > D1 database. Variable name `DB`, database `custer`.
+4. In the Worker, Settings > Variables and Secrets > Add. Type Secret, name `ADMIN_KEY`, and a long password of your own. `BLOCKED_WORDS` is optional.
+5. Edit code: replace everything with `cloudflare/worker.js` and deploy. The tables are made on the first visit.
+
+Its address should answer "Custer Tactics community server". `/admin` is the page for hiding and deleting tactics, `/privacy` says what is kept. New tactics show within seconds, ratings within about five minutes. To build the address into the app, put it in `data/server.txt` and run `./build.sh`. After changing maps, agents or abilities, run `python3 cloudflare/build.py` and deploy `worker.js` again.
+
+### On your own machine
 On a Linux machine, from this folder:
 
     docker build -f server/Dockerfile -t custer-community .
@@ -81,7 +93,7 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 - Memory: about 20 MB while it waits for the next round and up to about 34 MB while a plan is moving, measured through Wine at 1920x1080. Windows may show a different number.
 - It can't see the game, so it doesn't know who died or where. You mark that yourself.
 - It isn't approved by or affiliated with Riot Games. Riot asks for apps that serve players to be registered at developer.riotgames.com, so do that before publishing it.
-- It goes online only for the map and agent pictures, and for a community server if you add one.
+- It goes online only for the map and agent pictures, and for the community server if there is one. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings.
 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 
