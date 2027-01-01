@@ -2,7 +2,7 @@
 
 A playbook for VALORANT teams. Before each round it offers three plans for your map, side and agents, with a job and a route for all five players. You can build your own tactics, play them back step by step, and keep them private or make them public. After the game it helps you see why rounds were lost.
 
-Made by [Ahmed Wael](https://github.com/7mk4a) and [Claude](https://claude.ai). Free, open source, no ads, no account.
+Developer: [Ahmed Wael](https://github.com/7mk4a), @7mk4a on Discord. Art of Custer: @rody_06 on Discord. Made with [Claude](https://claude.ai). Free, open source, no ads, no account. [Join our Discord](https://discord.gg/UpwKRKTtd2).
 
 One Windows 10/11 file of about 1.6 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
 
@@ -15,7 +15,7 @@ The app opens in full screen with the coach, a rat who writes the whole plan at 
 - Point at a player to see only their route. Space plays or pauses, F11 switches to a small window.
 - With two monitors he opens on the second one. Mark the round with Alt+W or Alt+L in the game and the next plan is there straight away.
 
-The drawings are in `data/coach`. They belong to the project's owner and aren't covered by the MIT license.
+The drawings are in `data/coach`. They are by @rody_06 and aren't covered by the MIT license.
 
 ## Use
 
@@ -23,6 +23,7 @@ Coach, Create and Library share one workspace: panel on the left, the map in the
 
 1. Run `CusterTactics.exe`. The coach asks which map you're playing and shows the best team for it: the agents pros picked most there, or a balanced team where there's no recent data.
 2. Play that team, or choose your own five. Click them, or just type their names. He tells you what's missing while you pick, then writes three plans for exactly those agents: who does what, with which of their own abilities, and with whom. Swap one agent at the bottom and everything is planned again.
+   Beside the team you see **High win rate tactics**: what the community wins with most on this map and side, with at least five rounds and more wins than losses. A tactic with many rounds ranks above a lucky short streak. New community tactics come after them. Click one and it's planned first for your team. During the game, **Community** under the plan opens the same list.
 3. After a round press `Alt+W` if you won or `Alt+L` if you lost. The plan gets a rating and the next three appear. `Alt+N` gives another plan and `Alt+T` opens the overlay.
 4. After the game open Review, mark what went wrong in lost rounds, and read the brief.
 
