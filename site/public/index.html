@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .maps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
 .maps button,.side button,.more{background:none;border:3px solid var(--ink);border-radius:10px;padding:7px 15px;font-weight:600;font-size:17px;min-height:44px}
 .maps button:hover,.side button:hover,.more:hover{background:#FFF0BC}
-.maps [aria-pressed=true],.side [aria-pressed=true]{background:var(--ink);color:#fff}
+.maps button[aria-pressed=true],.side button[aria-pressed=true],.maps button[aria-pressed=true]:hover,.side button[aria-pressed=true]:hover{background:var(--ink);color:#fff}
 .maps .old{border-color:#b9b5a6}
 .maps .old[aria-pressed=true]{border-color:var(--ink)}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px clamp(24px,4vw,60px);margin-top:30px;padding-top:30px;border-top:4px solid var(--ink)}
