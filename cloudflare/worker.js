@@ -118,7 +118,7 @@ async function page(db, now) {
   const p = await db.prepare("SELECT body, at, stale FROM page WHERE k = 1").first(); let text = p?.body;
   if (!p || p.stale === 2 || (p.stale === 1 && now - p.at > 300000)) {
     const [v, t] = await db.batch([db.prepare("SELECT tactic, up, down FROM totals WHERE up + down > 0 ORDER BY tactic LIMIT 5000"), db.prepare("SELECT text FROM tactics WHERE hidden = 0 ORDER BY n DESC LIMIT 1000")]);
-    text = "W|ffffffff\n" + v.results.map(r => `V|${r.tactic}|${r.up}|${r.down}\n`).join("") + "---\n"; let size = text.length;
+    text = `W|ffffffff\nN|${now.toString(36)}\n` + v.results.map(r => `V|${r.tactic}|${r.up}|${r.down}\n`).join("") + "---\n"; let size = text.length;
     for (const r of t.results) { size += new TextEncoder().encode(r.text).length; if (size > 1800000) break; text += r.text; }
     await db.prepare("INSERT OR REPLACE INTO page (k, body, at, stale) VALUES (1, ?, ?, 0)").bind(text, now).run();
   }
@@ -196,7 +196,7 @@ async function answer(req, env) {
   if (at.startsWith("/v1/admin/") && how === "POST" && i) { const what = at.split("/")[3]; if (what === "delete") await drop(db, i); else if (what === "ban") { const o = (await db.prepare("SELECT owner FROM tactics WHERE id = ?").bind(i).first())?.owner; if (o) { await rate(db, o, new Map()); await db.batch([db.prepare("UPDATE accounts SET banned = 1 WHERE owner = ?").bind(o), ...clear(db, o)]); } } else if (what === "hide" || what === "show") await show(db, i, what === "hide" ? 1 : 0); else return say(404, "Not found.\n"); return say(200, "Done.\n"); }
   if (at.startsWith("/v1/admin")) return say(404, "Not found.\n");
   const mine = (await sha(key)).slice(0, 32), on = ways(env);
-  if (how === "GET" && at === "/v1/tactics") return say(200, await page(db, now));
+  if (how === "GET" && at === "/v1/tactics") { const s = await page(db, now), v = url.searchParams.get("v"); return v && s.startsWith(`W|ffffffff\nN|${v}\n`) ? new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }) : say(200, s); }
   const acct = on.length ? await db.prepare("SELECT a.* FROM keys k JOIN accounts a ON a.owner = k.owner WHERE k.key = ?").bind(mine).first() : null, me = acct?.owner ?? mine, day = Math.floor(now / 864e5), today = acct?.day === day ? acct : { made: 0, sent: 0 };
   if (at === "/v1/signin") {
     if (!on.length) return say(404, "No sign-in here.\n"); if (how === "GET") return say(200, `A|${acct?.via ?? ""}|${acct?.name ?? ""}\n`);
