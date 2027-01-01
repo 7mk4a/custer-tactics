@@ -47,8 +47,9 @@ fn answer(db: &Mutex<Db>, maps: &[Map], conf: &Conf, method: &str, path: &str, k
         }
         ("POST", "/v1/tactics") => {
             let Some(t) = parse_tactics(body, maps, Origin::Online).pop() else { return (400, "That isn't a complete tactic.\n".into()) };
-            let (i, text) = (id(&t, maps), write_tactic(&t, maps)); let low = text.to_lowercase(); if conf.blocked.iter().any(|w| low.contains(w.as_str())) { return (400, "Some of the words aren't allowed here.\n".into()); }
+            if let Some(why) = check(&t, maps) { return (400, format!("{why}\n")); } let (i, text) = (id(&t, maps), write_tactic(&t, maps)); let low = text.to_lowercase(); if conf.blocked.iter().any(|w| low.contains(w.as_str())) { return (400, "Some of the words aren't allowed here.\n".into()); }
             if let Some(k) = d.tactics.iter().position(|x| x.0 == i) { return if d.tactics[k].1.owner == me { (200, "Already public.\n".into()) } else { (409, "Someone already published this tactic.\n".into()) }; }
+            let w = twin(&t, maps); if parse_tactics(include_str!("../../src/tactics.txt"), maps, Origin::BuiltIn).iter().any(|x| twin(x, maps) == w) { return (409, "That plan is already built in.\n".into()); } if d.tactics.iter().any(|x| parse_tactics(&x.1.text, maps, Origin::Online).pop().is_some_and(|x| twin(&x, maps) == w)) { return (409, "Someone already published this plan under another name.\n".into()); }
             if d.tactics.iter().filter(|x| x.1.owner == me).count() >= 50 || d.tactics.len() >= 20000 { return (403, "You've reached the limit of public tactics.\n".into()); }
             d.tactics.push((i, Entry { owner: me.into(), text, reports: vec![], hidden: false })); d.save(); (200, "Published.\n".into())
         }

@@ -17,6 +17,6 @@ for l in src("abilities.txt"):
     if l.startswith("#"): continue
     if len(p) == 2: kits.append([p[0], []])
     else: kits[-1][1].append(0 if p[3][0] in "cp" else 1)  # 1 = has a direction, so it needs two points
-data = {"maps": maps, "agents": [l.split("|")[0] for l in src("agents.txt")], "kits": kits}
+data = {"maps": maps, "agents": [l.split("|")[0] for l in src("agents.txt")], "kits": kits, "builtin": open(f"{here}/builtin.txt").read().split()}
 out = open(f"{here}/worker.src.js", encoding="utf-8").read().replace("/*DATA*/null", json.dumps(data, separators=(",", ":"), ensure_ascii=False), 1)
 open(f"{here}/worker.js", "w", encoding="utf-8", newline="\n").write(out); print(len(out.encode()), "bytes")

@@ -2,7 +2,7 @@
 
 A playbook for VALORANT teams. Before each round it offers three plans for your map, side and agents, with a job and a route for all five players. You can build your own tactics, play them back step by step, and keep them private or make them public. After the game it helps you see why rounds were lost.
 
-Developer: [Ahmed Wael](https://github.com/7mk4a), @7mk4a on Discord. Art of Custer: @rody_06 on Discord. Made with [Claude](https://claude.ai). Free, open source, no ads, no account. [Join our Discord](https://discord.gg/UpwKRKTtd2).
+Developer: [Ahmed Wael](https://github.com/7mk4a), @7mk4a on Discord. Art of Custer: @rody_06 on Discord. Made with [Claude](https://claude.ai). Free, open source, no ads. You only sign in to share something. [Join our Discord](https://discord.gg/UpwKRKTtd2).
 
 One Windows 10/11 file of about 1.6 MB, written in Rust. No installer. The first time it opens it downloads the real minimaps, agent icons and ability icons, so be online once.
 
@@ -59,7 +59,19 @@ Public tactics are kept on a free Cloudflare server whose address is built into 
 4. In the Worker, Settings > Variables and Secrets > Add. Type Secret, name `ADMIN_KEY`, and a long password of your own. `BLOCKED_WORDS` is optional.
 5. Edit code: replace everything with `cloudflare/worker.js` and deploy. The tables are made on the first visit.
 
-Its address should answer "Custer Tactics community server". `/admin` is the page for hiding and deleting tactics, `/privacy` says what is kept. New tactics show within seconds, ratings within about five minutes. To build the address into the app, put it in `data/server.txt` and run `./build.sh`. After changing maps, agents or abilities, run `python3 cloudflare/build.py` and deploy `worker.js` again.
+Its address should answer "Custer Tactics community server". `/admin` is the page for hiding and deleting tactics, `/privacy` says what is kept. New tactics show within seconds, ratings within about five minutes. To build the address into the app, put it in `data/server.txt` and run `./build.sh`. After changing maps, agents or abilities, run `cargo test --lib twins -- --ignored --nocapture`, put the numbers in `cloudflare/builtin.txt`, run `python3 cloudflare/build.py` and deploy `worker.js` again.
+
+### Sign-in and spam
+Browsing needs no account. To publish, share results or report, people sign in with Discord or GitHub. The server only asks for the account's number, name and age, and the account has to be a week old. Turn it on with these four, added like `ADMIN_KEY`, and give both services the callback address `https://YOUR-SERVER/signin/back`:
+
+| Name | From |
+|---|---|
+| `DISCORD_ID`, `DISCORD_SECRET` | discord.com/developers/applications, OAuth2 |
+| `GITHUB_ID`, `GITHUB_SECRET` | github.com/settings/developers, OAuth Apps |
+
+One pair is enough. With none, the server works without accounts. The self-hosted server below has no sign-in.
+
+Public tactics are checked by the app and by the server (`check` in `src/logic.rs`): a real name, at least three players who go somewhere, three different jobs in real words, no random letters, no links, not too big, and not a copy of another plan. An account can publish five a day and 50 in total. `/admin` can block a person and remove everything they published.
 
 ### On your own machine
 On a Linux machine, from this folder:
@@ -94,7 +106,7 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 - Memory: about 20 MB while it waits for the next round and up to about 34 MB while a plan is moving, measured through Wine at 1920x1080. Windows may show a different number.
 - It can't see the game, so it doesn't know who died or where. You mark that yourself.
 - It isn't approved by or affiliated with Riot Games. Riot asks for apps that serve players to be registered at developer.riotgames.com, so do that before publishing it.
-- It goes online only for the map and agent pictures, and for the community server. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings.
+- It goes online only for the map and agent pictures, and for the community server. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings. Both need a sign in.
 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 

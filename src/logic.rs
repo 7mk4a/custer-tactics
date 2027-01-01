@@ -192,6 +192,32 @@ fn body(t: &Tactic, maps: &[Map]) -> String {
     for o in &t.items { s += &format!("O|{}|{}{}{}|{}|{}|{}\n", o.step, o.kind, match o.keep { Some(true) => "+", Some(false) => "-", None => "" }, if o.foe && o.kind != 'E' { "e" } else { "" }, o.who, o.pts.iter().map(|p| format!("{},{}", p.0, p.1)).collect::<Vec<_>>().join(";"), o.text); }
     s
 }
+/// Letter pairs that turn up in real words of nine languages: one number per first letter, one bit per second.
+const PAIRS: &str = "3ffffff.11e4913.31e6f95.3767959.3ffffff.1e4931.11e7dd1.15e7911.3bffdff.104111.11e6911.13cfdff.114f917.33f7fff.3feffff.11ec9b1.100000.37efdff.35ffdf7.35efdb5.3aeffff.124111.1166191.88115.5efd1f.3587919";
+fn words(s: &str) -> Vec<String> { s.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).map(|w| w.to_lowercase()).collect() }
+/// Random keys rather than a word. Only judges plain a to z, so other alphabets and accents always pass.
+fn mash(w: &str, pairs: &[u32]) -> bool {
+    let b = w.as_bytes(); let n = b.len(); if n < 4 || !b.iter().all(|c| c.is_ascii_lowercase()) { return false; } let mut kinds = b.to_vec(); kinds.sort(); kinds.dedup();
+    if b.windows(3).any(|t| t[0] == t[1] && t[1] == t[2]) || !b.iter().any(|c| b"aeiouy".contains(c)) || kinds.len() < 3 { return true; }
+    let odd = b.windows(2).filter(|t| pairs[(t[0] - 97) as usize] >> (t[1] - 97) & 1 == 0).count(); odd * 4 >= n && (odd > 1 || n < 7)
+}
+/// What a tactic needs before others see it. Says what to change, or nothing if it's fine. Private tactics can be anything.
+pub fn check(t: &Tactic, maps: &[Map]) -> Option<&'static str> {
+    let texts: Vec<&str> = [t.name.as_str()].into_iter().chain(t.slots.iter().map(|s| s.text.as_str())).chain(t.steps.iter().map(|s| s.as_str())).chain(t.items.iter().filter(|i| i.kind == 'X').map(|i| i.text.as_str())).collect();
+    if t.name.chars().filter(|c| c.is_alphabetic()).count() < 3 { return Some("Give it a real name."); }
+    if t.slots.iter().filter(|s| s.route.len() > 1 || !s.spots.is_empty()).count() < 3 { return Some("At least three players need to go somewhere."); }
+    let mut own: Vec<Vec<String>> = t.slots.iter().map(|s| words(&s.text)).filter(|w| w.len() > 1 && !(w.len() < 6 && (w[0] == "go" && w[1] == "to" || w[0] == "stay" && w[1] == "near"))).collect(); own.sort(); own.dedup();
+    if own.len() < 3 { return Some("Write a different job for at least three players."); }
+    if texts.iter().any(|s| { let l = s.to_lowercase(); ["://", "www.", ".com", "discord.gg"].iter().any(|x| l.contains(x)) }) { return Some("Links aren't allowed."); }
+    let pairs: Vec<u32> = PAIRS.split('.').map(|x| u32::from_str_radix(x, 16).unwrap_or(0)).collect(); let plain = |s: &str| words(s).into_iter().filter(|w| w.len() > 3 && w.bytes().all(|c| c.is_ascii_lowercase())).collect::<Vec<_>>();
+    let (mut all, mut bad) = (0, 0); for s in &texts { for w in plain(s) { all += 1; if mash(&w, &pairs) { bad += 1; } } } let name = plain(&t.name);
+    if bad > 1 && bad * 4 >= all || !name.is_empty() && name.iter().all(|w| mash(w, &pairs)) { return Some("Some of the text looks like random letters."); }
+    if body(t, maps).len() > 16000 { return Some("It's too big to publish. Erase some drawings."); }
+    None
+}
+fn fnv(s: &str) -> u64 { s.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3)) }
+/// Two tactics with the same map, side and five jobs are the same plan, whatever they're called.
+pub fn twin(t: &Tactic, maps: &[Map]) -> u64 { fnv(&format!("{}|{}|{}", maps[t.map].name, if t.attack { "A" } else { "D" }, t.slots.iter().map(|s| words(&s.text).concat()).collect::<Vec<_>>().join("|"))) }
 /// What gets shared.
 pub fn write_tactic(t: &Tactic, maps: &[Map]) -> String { let mut s = body(t, maps); if t.slots.iter().any(|s| s.agent.is_some()) { let a = agents(); s += "A"; for x in &t.slots { s += "|"; s += x.agent.map_or("-", |i| a[i].name); } s += "\n"; } if t.tag > 0 || !t.author.is_empty() { s += &format!("Q|{}|{}\n", t.tag, t.author); } s }
 /// What is kept on this PC: the same, plus whether it's public.
@@ -459,6 +485,15 @@ mod tests {
     use super::*;
     fn lib() -> (Vec<Map>, Vec<Tactic>, Vec<u64>) { let m = maps(); let t = parse_tactics(include_str!("tactics.txt"), &m, Origin::BuiltIn); let i = t.iter().map(|x| id(x, &m)).collect(); (m, t, i) }
     fn rolesof(names: [&str; 5]) -> [char; 5] { let a = agents(); names.map(|n| a.iter().find(|x| x.name == n).unwrap().role) }
+    #[test] fn spam_stays_private() {
+        let m = maps(); let ts = parse_tactics(include_str!("tactics.txt"), &m, Origin::BuiltIn); for t in &ts { assert_eq!(check(t, &m), None, "{}", t.name); } let mut seen: Vec<u64> = ts.iter().map(|t| twin(t, &m)).collect(); seen.sort(); seen.dedup(); assert_eq!(seen.len(), ts.len());
+        let with = |f: &dyn Fn(&mut Tactic)| { let mut t = ts[0].clone(); f(&mut t); check(&t, &m) };
+        assert!(with(&|t| t.name = "a".into()).is_some()); assert!(with(&|t| t.name = "lkjsdf".into()).is_some()); assert!(with(&|t| for s in &mut t.slots { s.text = "asdf kjhsdf qwlkj".into(); }).is_some()); assert!(with(&|t| for s in &mut t.slots { s.text = "Hold the site".into(); }).is_some()); assert!(with(&|t| for s in &mut t.slots { s.route.truncate(1); }).is_some()); assert!(with(&|t| t.name = "Join discord.gg/x".into()).is_some());
+        for (i, j) in ["ادخل من اليمين", "Entra por el medio", "Tiens le site avec Omen", "B'ye gir", "Smoke CT"].iter().enumerate() { let mut t = ts[0].clone(); t.slots[i].text = j.to_string(); assert_eq!(check(&t, &m), None, "{j}"); } assert_eq!(with(&|t| t.name = "خطة الفأر".into()), None); assert_eq!(with(&|t| t.name = "Yalla B rush".into()), None);
+        let mut c = ts[0].clone(); c.name = "Stolen".into(); assert_eq!(twin(&c, &m), twin(&ts[0], &m)); assert_ne!(id(&c, &m), id(&ts[0], &m));
+    }
+    /// For cloudflare/build.py
+    #[test] #[ignore] fn twins() { let m = maps(); for t in parse_tactics(include_str!("tactics.txt"), &m, Origin::BuiltIn) { println!("@{:08x}", twin(&t, &m) as u32); } }
     #[test] fn library_is_complete() {
         let (m, t, i) = lib();
         assert_eq!((m.len(), t.len(), agents().len()), (13, 111, 30));
