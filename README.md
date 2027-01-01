@@ -47,7 +47,7 @@ Routes come from the tactics in `src/tactics.txt`, and the places to hold or ret
 - **Private** stays on this PC; you can still give someone its code. **Public** can be seen, rated and copied by everyone on the same community server.
 
 ## Community server
-Public tactics need a server. Until one is built in, everything else works and tactics can be shared as codes. There are two versions with the same rules. Use one.
+Public tactics are kept on a free Cloudflare server whose address is built into the app. [What it keeps](https://custer-tactics.custer-tactics.workers.dev/privacy). To stay offline, empty the address in **Settings > Sharing**; tactics can still be shared as codes. To run your own, there are two versions with the same rules.
 
 ### On Cloudflare, free
 `cloudflare/worker.js` is the whole server in one file.
@@ -66,7 +66,7 @@ On a Linux machine, from this folder:
     docker build -f server/Dockerfile -t custer-community .
     docker run -d -p 127.0.0.1:8095:8095 -v custer:/data -e ADMIN_KEY=a-long-secret -e BEHIND_PROXY=1 custer-community
 
-Put an HTTPS proxy such as Caddy in front of it, then type its https:// address in Settings > Community. The app refuses plain http except for a server on the same PC.
+Put an HTTPS proxy such as Caddy in front of it, then type its https:// address in Settings > Sharing. The app refuses plain http except for a server on the same PC.
 
 | Setting | Meaning |
 |---|---|
@@ -93,14 +93,14 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 - Memory: about 20 MB while it waits for the next round and up to about 34 MB while a plan is moving, measured through Wine at 1920x1080. Windows may show a different number.
 - It can't see the game, so it doesn't know who died or where. You mark that yourself.
 - It isn't approved by or affiliated with Riot Games. Riot asks for apps that serve players to be registered at developer.riotgames.com, so do that before publishing it.
-- It goes online only for the map and agent pictures, and for the community server if there is one. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings.
+- It goes online only for the map and agent pictures, and for the community server. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings.
 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 
 ## Feedback and ideas
 Try it in your games and open an issue: what felt wrong, a plan that doesn't work, or a feature you want. Pull requests are welcome.
 
-Tactics are shared inside the app, not in issues or on Discord: make one in Create and switch it to Public. That needs a community server, see above. Discord is for questions, bugs and ideas: https://discord.gg/UpwKRKTtd2
+Tactics are shared inside the app, not in issues or on Discord: make one in Create and switch it to Public. Discord is for questions, bugs and ideas: https://discord.gg/UpwKRKTtd2
 
 ## Build
 Needs Rust with the `x86_64-pc-windows-gnu` target and mingw-w64. Run `./build.sh`, `cargo test --lib` for the app tests, or `python3 test/server_test.py` for the server tests. Plans are in `src/tactics.txt`. MIT License.
