@@ -48,7 +48,7 @@ Routes come from the tactics in `src/tactics.txt`, and the places to hold or ret
 - **Private** stays on this PC; you can still give someone its code. **Public** can be seen, rated and copied by everyone on the same community server.
 
 ## Community server
-Public tactics are kept on a free Cloudflare server whose address is built into the app. [What it keeps](https://custer-tactics.custer-tactics.workers.dev/privacy). To stay offline, empty the address in **Settings > Sharing**; tactics can still be shared as codes. To run your own, there are two versions with the same rules.
+Public tactics are kept on a free Cloudflare server whose address is built into the app. [What it keeps](https://custer-tactics.custer-tactics.workers.dev/privacy). To stay offline, empty the address in **Settings > Sign in**; tactics can still be shared as codes. To run your own, there are two versions with the same rules.
 
 ### On Cloudflare, free
 `cloudflare/worker.js` is the whole server in one file.
@@ -79,7 +79,7 @@ On a Linux machine, from this folder:
     docker build -f server/Dockerfile -t custer-community .
     docker run -d -p 127.0.0.1:8095:8095 -v custer:/data -e ADMIN_KEY=a-long-secret -e BEHIND_PROXY=1 custer-community
 
-Put an HTTPS proxy such as Caddy in front of it, then type its https:// address in Settings > Sharing. The app refuses plain http except for a server on the same PC.
+Put an HTTPS proxy such as Caddy in front of it, then type its https:// address in Settings > Sign in. The app refuses plain http except for a server on the same PC.
 
 | Setting | Meaning |
 |---|---|

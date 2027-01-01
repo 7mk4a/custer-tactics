@@ -206,8 +206,8 @@ pub fn check(t: &Tactic, maps: &[Map]) -> Option<&'static str> {
     let texts: Vec<&str> = [t.name.as_str()].into_iter().chain(t.slots.iter().map(|s| s.text.as_str())).chain(t.steps.iter().map(|s| s.as_str())).chain(t.items.iter().filter(|i| i.kind == 'X').map(|i| i.text.as_str())).collect();
     if t.name.chars().filter(|c| c.is_alphabetic()).count() < 3 { return Some("Give it a real name."); }
     if t.slots.iter().filter(|s| s.route.len() > 1 || !s.spots.is_empty()).count() < 3 { return Some("At least three players need to go somewhere."); }
-    let mut own: Vec<Vec<String>> = t.slots.iter().map(|s| words(&s.text)).filter(|w| w.len() > 1 && !(w.len() < 6 && (w[0] == "go" && w[1] == "to" || w[0] == "stay" && w[1] == "near"))).collect(); own.sort(); own.dedup();
-    if own.len() < 3 { return Some("Write a different job for at least three players."); }
+    let mut own: Vec<Vec<String>> = t.slots.iter().map(|s| words(&s.text)).filter(|w| w.len() > 1 && !(w.len() < 6 && w[0] == "stay" && w[1] == "near")).collect(); own.sort(); own.dedup();
+    if own.len() < 3 { return Some("Send three players to different places, or write them a job."); }
     if texts.iter().any(|s| { let l = s.to_lowercase(); ["://", "www.", ".com", "discord.gg"].iter().any(|x| l.contains(x)) }) { return Some("Links aren't allowed."); }
     let pairs: Vec<u32> = PAIRS.split('.').map(|x| u32::from_str_radix(x, 16).unwrap_or(0)).collect(); let plain = |s: &str| words(s).into_iter().filter(|w| w.len() > 3 && w.bytes().all(|c| c.is_ascii_lowercase())).collect::<Vec<_>>();
     let (mut all, mut bad) = (0, 0); for s in &texts { for w in plain(s) { all += 1; if mash(&w, &pairs) { bad += 1; } } } let name = plain(&t.name);

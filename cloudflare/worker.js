@@ -77,8 +77,8 @@ export function check(t) {
   const texts = [t.name, ...t.slots.map(s => s.text), ...t.steps, ...t.items.filter(i => i.kind === "X").map(i => i.text)];
   if (Array.from(t.name).filter(c => /\p{Alphabetic}/u.test(c)).length < 3) return "Give it a real name.";
   if (t.slots.filter(s => s.route.length > 1 || s.spots.length).length < 3) return "At least three players need to go somewhere.";
-  const own = new Set(t.slots.map(s => words(s.text)).filter(w => w.length > 1 && !(w.length < 6 && (w[0] === "go" && w[1] === "to" || w[0] === "stay" && w[1] === "near"))).map(w => w.join(" ")));
-  if (own.size < 3) return "Write a different job for at least three players.";
+  const own = new Set(t.slots.map(s => words(s.text)).filter(w => w.length > 1 && !(w.length < 6 && w[0] === "stay" && w[1] === "near")).map(w => w.join(" ")));
+  if (own.size < 3) return "Send three players to different places, or write them a job.";
   if (texts.some(s => ["://", "www.", ".com", "discord.gg"].some(x => s.toLowerCase().includes(x)))) return "Links aren't allowed.";
   const all = texts.flatMap(plain), bad = all.filter(mash).length, name = plain(t.name);
   if (bad > 1 && bad * 4 >= all.length || name.length && name.every(mash)) return "Some of the text looks like random letters.";
@@ -233,7 +233,7 @@ const PRIVACY = `Custer Tactics community server: what is kept
 
 You only need to sign in to publish, share results or report. No email, password or game data. Your internet address is only used in memory, for about a minute, to stop floods. Cloudflare runs the server and handles connections under its own privacy policy.
 
-To delete all of it: Custer Tactics, Settings, Sharing, Delete my public data. That signs you out too. An account blocked for spam stays blocked.
+To delete all of it: Custer Tactics, Settings, Sign in, Delete my public data. That signs you out too. An account blocked for spam stays blocked.
 Questions: https://discord.gg/UpwKRKTtd2
 `;
 const ADMIN = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Custer Tactics admin</title>
