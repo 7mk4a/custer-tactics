@@ -16,25 +16,23 @@ The app opens in full screen with the coach, a rat who writes the whole plan at 
 The drawings are in `data/coach`. They belong to the project's owner and aren't covered by the MIT license.
 
 ## Use
-1. Run `CusterTactics.exe`. Pick the map, your starting side and the five agents, and mark which one is you.
-2. Before a round press **Alt+T** for the overlay, **Alt+N** for another plan.
-3. After a round press **Alt+W** if you won or **Alt+L** if you lost. The plan gets a rating and the next three appear.
-4. After the game open **Review**, mark what went wrong in lost rounds, and read the brief.
 
-When you open a plan it plays once: each arrow shoots ahead, the agent follows and wipes it away, and the camera moves closer to the action. A yellow mark warns whoever is about to meet an enemy placed in the plan. Click or drag the timeline to jump, press Space to pause, and point at a player to see only their route.
+Coach, Create and Library share one workspace: panel on the left, the map in the middle, and your agents along the bottom.
 
-Shortcuts, monitor, position, size, opacity, auto-close, playback speed, camera, accent colour and frame rate are in Settings. To see the overlay over the game, set VALORANT to Windowed Fullscreen.
+1. Run `CusterTactics.exe`. On Coach, pick the map and side on the left. Click one of your five agents at the bottom to swap them, and mark which one is you.
+2. Read the coach's bubble. Three plans are on the left; click one to open it.
+3. After a round press `Alt+W` if you won or `Alt+L` if you lost. The plan gets a rating and the next three appear. `Alt+N` gives another plan and `Alt+T` opens the overlay.
+4. After the game open Review, mark what went wrong in lost rounds, and read the brief.
+
+To see the overlay over the game, set VALORANT to Windowed Fullscreen. Shortcuts, monitor, colours, sizes, speed and camera are in Settings.
 
 ## Create a tactic
-Open **Create** and pick the map and side.
 
-- **Agents:** choose one along the bottom, then click the map to place them. Drag to move. They walk around walls to get there. Switch to **Enemy** to place enemies.
-- **Abilities:** the four beside the agent are that agent's own, with the real icon and size. Click to place, or drag to aim walls, cones and lines. Pick one on the map to turn it, delete it, or choose whether it stays for later steps.
-- **Sequence:** up to ten steps. The gear has speed, repeat, camera, copy and remove a step.
-- **Tools:** move, pen, arrow, text, erase, three sizes of view, spike, and six markers.
-
-- **Private**: stays on this PC. You can still give someone its code.
-- **Public**: anyone on your community server can see, rate and copy it.
+- **Agents:** choose one at the bottom, by team or by role, then click the map. Drag to move. They walk around walls to get there. Switch to Enemy to place enemies.
+- **Abilities:** the four beside the map are that agent's own, with the real icon and size. Click to place, or drag to aim walls, cones and lines.
+- **Steps:** up to ten. The gear has speed, repeat, camera, copy and remove a step.
+- **Tools:** move, pen, arrow, text, erase, three sizes of view, spike and six markers. Pick something on the map to delete it or keep it for later steps.
+- **Private** stays on this PC; you can still give someone its code. **Public** can be seen, rated and copied by anyone on your community server.
 
 ## Community server
 Public tactics need a server that you run. None is provided. Without one, everything else works and tactics can be shared as codes.

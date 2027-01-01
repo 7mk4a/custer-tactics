@@ -4,7 +4,8 @@ use crate::{gfx::*, icons::icon};
 
 pub struct Look<'a> { pub plan: Option<(&'a Tactic, &'a [usize; 5])>, pub items: &'a [Item], pub me: usize, /// Some(moment in steps) while playing or editing a step
     pub time: Option<f32>, /// the moment is part of a playback, so arrows come and go
-    pub play: bool, pub camera: bool, pub grow: f32, pub all: bool, pub image: Option<Image>, pub tint: bool, pub sel: Option<usize>, /// each player's agent: picture and name
+    pub play: bool, pub camera: bool, /// how far it may draw past the square, sideways and up
+    pub wide: (i32, i32), pub grow: f32, pub all: bool, pub image: Option<Image>, pub tint: bool, pub sel: Option<usize>, /// each player's agent: picture and name
     pub faces: [(Option<Image>, &'static str); 5], pub attack: bool, /// show one player's route and dim the others
     pub solo: Option<usize>, pub taste: Taste, /// each player's agent, by number; and which ability icons have arrived
     pub cast: [usize; 5], pub icons: &'a dyn Fn(usize) -> Option<Image>, pub heads: &'a dyn Fn(usize) -> Option<Image> }
@@ -19,8 +20,8 @@ pub fn board(s: &Surf, m: &Map, x: i32, y: i32, size: i32, l: &Look) {
     let whole = View::new(m, l.attack, x as f32, y as f32, size as f32); let mut v = View::new(m, l.attack, x as f32, y as f32, size as f32); let small = size < 420; let mut see = (0.0, 0.0, 1.0);
     if let (true, true, Some(t), Some((p, _))) = (l.play, l.camera, l.time, l.plan) { let (c, z) = camera(m, p, l.items, step_count(p), t); if z > 1.002 { let q = whole.to(c); let h = 0.5 / z; see = (((q.0 - x as f32) / size as f32 - h).max(0.0), ((q.1 - y as f32) / size as f32 - h).max(0.0), 1.0 / z); v.zoom(c, z); } }
     let k = v.k; let p2 = |a: f32, b: f32| v.to((a, b)); let scr = |q: Vec<P>| q.into_iter().map(|q| v.to(q)).collect::<Vec<P>>(); let pt = |i: usize| v.to(m.at(i));
-    let real = l.image.is_some_and(|i| { let (a, b, z) = m.image; let (q, r) = (whole.to((a, b)), whole.to((a + z, b + z))); let f = size as f32; s.map(i, v.turns(), l.tint, (x, y, size), ((q.0.min(r.0) - x as f32) / f, (q.1.min(r.1) - y as f32) / f, z * whole.k / f), see) });
-    s.clip(Some((x, y, size, size)));
+    let all = (x - l.wide.0, y - l.wide.1, size + 2 * l.wide.0, size + 2 * l.wide.1); s.clip(Some(all)); if l.wide.0 > 0 { s.fill(all.0, all.1, all.2, all.3, PLATE); }
+    let real = l.image.is_some_and(|i| { let (a, b, z) = m.image; let (q, r) = (whole.to((a, b)), whole.to((a + z, b + z))); let f = size as f32; s.map(i, v.turns(), l.tint, (x, y, size), ((q.0.min(r.0) - x as f32) / f, (q.1.min(r.1) - y as f32) / f, z * whole.k / f), see, l.wide.0) });
     if !real {
         s.fill(x, y, size, size, PLATE);
         for (grow, c) in [(2.6, EDGE), (0.0, FLOOR)] { for &(a, b) in &m.edges { s.lines(&scr(m.walk(a, b)), (44.0 + grow * 2.0) * k, c, 255); } for (i, n) in m.nodes.iter().enumerate() { let p = pt(i); s.square(p.0, p.1, (room(&n.0) + grow) * k, c); } }

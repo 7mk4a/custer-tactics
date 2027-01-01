@@ -50,7 +50,7 @@ impl Canvas<'_> {
     }
     /// Copies an opaque square picture, or a part of it scaled up or down. `s` = left, top and side of the part, in picture pixels.
     pub fn picture(&mut self, at: (i32, i32, i32), src: &[u32], n: i32, s: (f32, f32, f32)) {
-        let (x0, y0) = (at.0.max(0), at.1.max(0)); let (x1, y1) = ((at.0 + at.2).min(self.w), (at.1 + at.2).min(self.h)); if x0 >= x1 { return; }
+        let (x0, y0) = (at.0.max(self.clip.0), at.1.max(self.clip.1)); let (x1, y1) = ((at.0 + at.2).min(self.clip.2), (at.1 + at.2).min(self.clip.3)); if x0 >= x1 { return; }
         if n == at.2 && s.2 as i32 == n { for y in y0..y1 { let a = ((y - at.1) * n + x0 - at.0) as usize; let d = (y * self.w + x0) as usize; let l = (x1 - x0) as usize; self.px[d..d + l].copy_from_slice(&src[a..a + l]); } return; }
         let step = s.2 / at.2 as f32; let fix = |v: f32| (v * 65536.0) as i64; let top = (n as i64 - 1) * 65536 - 1; let dx = fix(step);
         for y in y0..y1 { let v = (fix(s.1 + ((y - at.1) as f32 + 0.5) * step) - 32768).clamp(0, top); let (r, fy) = ((v >> 16) as usize * n as usize, (v >> 8 & 255) as u32); let (a, b) = (&src[r..r + n as usize], &src[r + n as usize..r + 2 * n as usize]); let mut u = fix(s.0 + ((x0 - at.0) as f32 + 0.5) * step) - 32768;

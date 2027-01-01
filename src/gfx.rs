@@ -4,7 +4,8 @@ use core_logic::{mix, neon, raster::Canvas};
 use std::cell::{Cell, RefCell};
 use windows_sys::Win32::{Foundation::*, Graphics::{Gdi::*, GdiPlus::*}};
 
-pub const BG: u32 = 0x070D12; pub const PLATE: u32 = 0x04080C; pub const ROW: u32 = 0x0E1B25; pub const SEL: u32 = 0x17303D; pub const LINE: u32 = 0x1E3D4A; pub const TXT: u32 = 0xEEF4F6; pub const MUTED: u32 = 0x8EA4B0;
+pub const BG: u32 = 0x070D12; pub const PLATE: u32 = 0x04080C; /// the side panels
+pub const PANEL: u32 = 0x0B151D; pub const ROW: u32 = 0x0E1B25; pub const SEL: u32 = 0x17303D; pub const LINE: u32 = 0x1E3D4A; pub const TXT: u32 = 0xEEF4F6; pub const MUTED: u32 = 0x8EA4B0;
 pub const GOOD: u32 = 0x45D9AE; pub const BAD: u32 = 0xFF6470; pub const RED: u32 = 0xF01838; pub const ALERT: u32 = 0xFBD928;
 const PLAYERS: [[u32; 5]; 2] = [[0xF7C325, 0x52E08A, 0xA98BFF, 0x55AEFF, 0xFF8C5A], [0xE69F00, 0x56B4E9, 0xF0E442, 0x00B383, 0xE58BC0]];
 static PAL: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -60,9 +61,10 @@ unsafe fn rat(pose: usize, room: (i32, i32)) -> Option<&'static Rat> {
     let release: unsafe extern "system" fn(*mut core::ffi::c_void) -> u32 = std::mem::transmute(*(*(st as *const *const *const core::ffi::c_void)).add(2)); release(st);
     while r.len() >= 3 { r.remove(0); } r.push(out?); r.last()
 }
-pub struct Surf { pub dpi: i32, pub dc: HDC, bm: HBITMAP, fonts: [HFONT; 5], w: i32, h: i32, px: *mut u32, clip: Cell<Option<(i32, i32, i32, i32)>>, wrote: Cell<bool>, mask: RefCell<Vec<u8>> }
+pub struct Surf { pub dpi: i32, pub dc: HDC, bm: HBITMAP, fonts: [HFONT; 5], w: i32, h: i32, px: *mut u32, clip: Cell<Option<(i32, i32, i32, i32)>>, wrote: Cell<bool>, /// pages that are narrower than the window start this many pixels to the right
+    off: Cell<i32>, mask: RefCell<Vec<u8>> }
 impl Surf {
-    pub const fn new() -> Self { Surf { dpi: 96, dc: null_mut(), bm: null_mut(), fonts: [null_mut(); 5], w: 0, h: 0, px: null_mut(), clip: Cell::new(None), wrote: Cell::new(false), mask: RefCell::new(vec![]) } }
+    pub const fn new() -> Self { Surf { dpi: 96, dc: null_mut(), bm: null_mut(), fonts: [null_mut(); 5], w: 0, h: 0, px: null_mut(), clip: Cell::new(None), wrote: Cell::new(false), off: Cell::new(0), mask: RefCell::new(vec![]) } }
     pub fn px(&self, v: i32) -> i32 { (v * self.dpi + 48) / 96 }
     pub fn prepare(&mut self, like: HDC, dpi: i32, w: i32, h: i32) { unsafe {
         if !self.dc.is_null() && (self.dpi, self.w, self.h) == (dpi, w, h) { return; }
@@ -74,9 +76,10 @@ impl Surf {
             self.fonts[i] = CreateFontW(-self.px(sz), 0, 0, 0, if bold { 600 } else { 400 }, 0, 0, 0, DEFAULT_CHARSET as _, 0, 0, CLEARTYPE_QUALITY as _, 0, face.as_ptr());
         }
     } }
+    pub fn shift(&self, x: i32) { let o = self.px(x); self.off.set(o); unsafe { SetViewportOrgEx(self.dc, o, 0, null_mut()); } }
     /// Hands the pixels to the painter. Text goes through Windows, so its queue is emptied first.
-    fn paint(&self, f: impl FnOnce(&mut Canvas)) { unsafe { if self.px.is_null() { return; } if self.wrote.replace(false) { GdiFlush(); } let (w, h) = (self.px(self.w), self.px(self.h)); let clip = self.clip.get().unwrap_or((0, 0, w, h)); let clip = (clip.0.max(0), clip.1.max(0), clip.2.min(w), clip.3.min(h)); f(&mut Canvas { px: std::slice::from_raw_parts_mut(self.px, (w * h) as usize), w, h, clip, mask: &mut self.mask.borrow_mut() }); } }
-    pub fn fill(&self, x: i32, y: i32, w: i32, h: i32, c: u32) { let (a, b, r, d) = (self.px(x), self.px(y), self.px(x + w), self.px(y + h)); self.paint(|p| p.fill(a, b, r, d, c)) }
+    fn paint(&self, f: impl FnOnce(&mut Canvas)) { unsafe { if self.px.is_null() { return; } if self.wrote.replace(false) { GdiFlush(); } let (w, h, o) = (self.px(self.w), self.px(self.h), self.off.get()); let clip = self.clip.get().unwrap_or((0, 0, w - o, h)); let clip = (clip.0.max(0), clip.1.max(0), clip.2.min(w - o), clip.3.min(h)); f(&mut Canvas { px: std::slice::from_raw_parts_mut(self.px.add(o as usize), (w * h - o) as usize), w, h, clip, mask: &mut self.mask.borrow_mut() }); } }
+    pub fn fill(&self, x: i32, y: i32, w: i32, h: i32, c: u32) { let (a, b, r, d) = (self.px(x), self.px(y), self.px(x + w).min(self.px(self.w) - self.off.get()), self.px(y + h)); self.paint(|p| p.fill(a, b, r, d, c)) }
     pub fn frame(&self, x: i32, y: i32, w: i32, h: i32, c: u32) { self.round_line(x as f32 + 1.0, y as f32 + 1.0, w as f32 - 2.0, h as f32 - 2.0, 7.0, 2.0, c, 255) }
     fn draw(&self, x: i32, y: i32, w: i32, h: i32, s: &str, f: usize, c: u32, fl: u32) { unsafe {
         let mut b: Vec<u16> = s.encode_utf16().collect(); if b.is_empty() { return; }
@@ -106,12 +109,12 @@ impl Surf {
     /// Keeps drawing and text inside a box.
     pub fn clip(&self, r: Option<(i32, i32, i32, i32)>) { unsafe { match r { Some((x, y, w, h)) => { let q = (self.px(x), self.px(y), self.px(x + w), self.px(y + h)); self.clip.set(Some(q)); SelectClipRgn(self.dc, null_mut()); IntersectClipRect(self.dc, q.0, q.1, q.2, q.3); } None => { self.clip.set(None); SelectClipRgn(self.dc, null_mut()); } } } }
     /// Puts the map on the board: `pic` is where the picture sits (x, y, side) inside a board of side 1, `see` the visible part (x, y, side).
-    pub fn map(&self, i: Image, turn: u8, tint: bool, at: (i32, i32, i32), pic: (f32, f32, f32), see: (f32, f32, f32)) -> bool { unsafe {
+    pub fn map(&self, i: Image, turn: u8, tint: bool, at: (i32, i32, i32), pic: (f32, f32, f32), see: (f32, f32, f32), wide: i32) -> bool { unsafe {
         let close = see.2 < 0.999; let (x, y, side) = (self.px(at.0), self.px(at.1), self.px(at.2)); let px = if close { (side * 7 / 4).min(1700) } else { side }; let key = Sheet(i.0, px, turn, tint, close);
         let Some(a) = ART.as_mut() else { return false }; if !a.sheets.iter().any(|s| s.0 == key) {
             let Some(src) = open(a, i, tint) else { return false }; if close { drop_closeups(); } let f = px as f32; let Some(v) = bake(src, px, 0xFF000000 | PLATE, (pic.0 * f, pic.1 * f, pic.2 * f), turn) else { return false }; let a = ART.as_mut().unwrap(); while a.sheets.len() >= 3 { a.sheets.remove(0); } a.sheets.push((key, v)); }
         let a = ART.as_mut().unwrap(); let v = &a.sheets.iter().find(|s| s.0 == key).unwrap().1; let f = px as f32; if !close { self.paint(|p| p.picture((x, y, side), v, px, (0.0, 0.0, f))); return true; }
-        let part = (see.0 * f, see.1 * f, see.2 * f); let same = a.view.0 == key && a.view.1 == part; let n = (side * side) as usize;
+        let more = self.px(wide); let step = see.2 * f / side as f32; let part = (see.0 * f - more as f32 * step, see.1 * f - more as f32 * step, see.2 * f + 2.0 * more as f32 * step); let (x, y, side) = (x - more, y - more, side + 2 * more); let same = a.view.0 == key && a.view.1 == part; let n = (side * side) as usize;
         if same && a.view.2.len() != n { a.view.2 = vec![0; n]; let mut m = vec![]; Canvas { px: &mut a.view.2, w: side, h: side, clip: (0, 0, side, side), mask: &mut m }.picture((0, 0, side), v, px, part); }
         if same { self.paint(|p| p.picture((x, y, side), &a.view.2, side, (0.0, 0.0, side as f32))); } else { a.view.0 = key; a.view.1 = part; a.view.2.clear(); self.paint(|p| p.picture((x, y, side), v, px, part)); } true
     } }
