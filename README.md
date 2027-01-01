@@ -106,7 +106,7 @@ Three reports hide a tactic until the admin restores it. **Settings > Delete my 
 - Memory: about 20 MB while it waits for the next round and up to about 34 MB while a plan is moving, measured through Wine at 1920x1080. Windows may show a different number.
 - It can't see the game, so it doesn't know who died or where. You mark that yourself.
 - It isn't approved by or affiliated with Riot Games. Riot asks for apps that serve players to be registered at developer.riotgames.com, so do that before publishing it.
-- It goes online only for the map and agent pictures, and for the community server. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings. Both need a sign in.
+- It goes online only for the map and agent pictures, the community server, and to ask GitHub for a newer version. Turn that last one off in **Settings > About**. Tactics are sent only when you make them public, and ratings only if you turn on Share my ratings. Both need a sign in.
 
 Your data is in `%APPDATA%\CusterTactics`. To uninstall, delete that folder and the exe.
 
