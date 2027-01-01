@@ -11,6 +11,8 @@ pub fn mood(g: &Game, map: &str) -> (usize, String) {
     let (p, s) = if g.over() { if a < b { ("hug", format!("We lost, {a} to {b}. I'm still proud of you.")) } else if b <= 5 { ("bride", format!("{a} to {b}! I want to marry this team.")) } else { ("rose", format!("We won, {a} to {b}! You were lovely.")) } }
         else if n == 0 { ("flower", format!("Hey team! We start on {side} on {map}.")) } else if n == 12 { ("card", format!("Switch sides! We're on {side} now.")) } else if a >= 12 && b >= 12 { ("tired", format!("Overtime on {side}. No sleep for me.")) } else if a == 12 { ("gang", "Match point! One more and it's ours.".into()) } else if b == 12 { ("gang", "They need one more round. Nobody plays alone.".into()) }
         else if lost >= 3 { ("hug", format!("{lost} lost in a row. Breathe. Now we fix it.")) } else if lost > 0 { (["plot", "drop", "sneak"][n % 3], "We lost that one. Here's how we get it back.".into()) } else if wins >= 3 { ("shades", "Too easy! Keep the pressure on.".into()) } else { (["point", "cheese", "kick"][n % 3], "Nice round! Let's get another one.".into()) };
+    // some rounds need their own word
+    let (_, now) = plan::stage(g); let n = g.rounds.len(); if !g.over() && !now.is_empty() && a < 12 && b < 12 { return (pose(p), match n { 0 => format!("Hey team! {now}"), 12 => format!("Switch sides! {now}"), _ => now.into() }); }
     (pose(p), s)
 }
 /// Every player's job, in the order of the team. `jobs[i]` is the job of player i.

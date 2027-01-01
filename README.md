@@ -20,11 +20,15 @@ The drawings are in `data/coach`. They belong to the project's owner and aren't 
 Coach, Create and Library share one workspace: panel on the left, the map in the middle, and your agents along the bottom.
 
 1. Run `CusterTactics.exe`. The coach asks which map you're playing and shows the best team for it: the agents pros picked most there, or a balanced team where there's no recent data.
-2. Play that team, or choose your own five. He tells you what's missing while you pick, then writes three plans for exactly those agents: who does what, with which of their own abilities, and with whom. Swap one agent at the bottom and everything is planned again.
+2. Play that team, or choose your own five. Click them, or just type their names. He tells you what's missing while you pick, then writes three plans for exactly those agents: who does what, with which of their own abilities, and with whom. Swap one agent at the bottom and everything is planned again.
 3. After a round press `Alt+W` if you won or `Alt+L` if you lost. The plan gets a rating and the next three appear. `Alt+N` gives another plan and `Alt+T` opens the overlay.
 4. After the game open Review, mark what went wrong in lost rounds, and read the brief.
 
 To see the overlay over the game, set VALORANT to Windowed Fullscreen. Shortcuts, monitor, colours, sizes, speed and camera are in Settings.
+
+## What it knows, and how
+
+The app never reads the game. Riot blocks memory access for unknown apps, wants its official API to be the only source of game data, and that API has no live matches for VALORANT. So you tell it the map, the side you start on and your five agents once, and mark each round. From that it works out the score, which half it is, your side, and what kind of round comes next: pistol, the round after it, or the last of the half. Plans are chosen for that moment. If you missed a round, fix the score with - and +.
 
 ## How a plan is made
 

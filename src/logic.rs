@@ -356,6 +356,11 @@ impl Game {
     pub fn score(&self) -> (usize, usize) { let w = self.rounds.iter().filter(|r| r.won).count(); (w, self.rounds.len() - w) }
     /// Sides swap after round 12, then every round in overtime.
     pub fn attacking(&self) -> bool { let n = self.rounds.len(); let flip = if n < 12 { false } else if n < 24 { true } else { n % 2 == 1 }; self.first_attack != flip }
+    /// Sets the score right when a round was missed. Rounds added this way don't rate any plan.
+    pub fn fix(&mut self, won: bool, more: bool) -> Option<Round> {
+        if more { if !self.over() { let attack = self.attacking(); self.rounds.push(Round { tactic: 0, name: "Not marked".into(), site: "Mid".into(), attack, won, why: 0, first: 0 }); } return None; }
+        let i = self.rounds.iter().rposition(|r| r.won == won)?; let gone = self.rounds.remove(i); for k in i..self.rounds.len() { let g = Game { rounds: self.rounds[..k].to_vec(), ..self.clone() }; self.rounds[k].attack = g.attacking(); } Some(gone)
+    }
     pub fn over(&self) -> bool { let (w, l) = self.score(); w.max(l) >= 13 && w.abs_diff(l) >= 2 }
 }
 
@@ -363,9 +368,9 @@ impl Game {
 pub fn suggest(ts: &[Tactic], ids: &[u64], g: &Game, roles: &[char; 5], rt: &Ratings, maps: &[Map]) -> Vec<(usize, i32)> {
     let atk = g.attacking();
     let mut v: Vec<(i32, usize, i32)> = ts.iter().enumerate().filter(|(_, t)| t.map == g.map && t.attack == atk).map(|(i, t)| {
-        let suits = plan::taste(t, &maps[t.map], &g.agents); let fit = (assign(t, roles).1 * 7 / 10 + suits).clamp(20, 99);
+        let suits = plan::taste(t, &maps[t.map], &g.agents); let fit = (assign(t, roles).1 * 7 / 10 + suits).clamp(20, 99); let moment = plan::moment(t, g);
         let r = rt.total(ids[i]);
-        let mut s = fit + ((r.up + 2) as i32 * 100 / (r.up + r.down + 4) as i32 - 50);
+        let mut s = fit + moment + ((r.up + 2) as i32 * 100 / (r.up + r.down + 4) as i32 - 50);
         for (ago, x) in g.rounds.iter().rev().filter(|x| x.attack == atk).take(4).enumerate() {
             if x.tactic == ids[i] { s -= 40 - ago as i32 * 8; }                     // don't be predictable
             if ago == 0 && x.site == t.site { s += if x.won { -6 } else { -18 }; }  // lost there: look elsewhere
@@ -508,6 +513,11 @@ mod tests {
         let x = &t[a[0].0]; g.rounds.push(Round { tactic: i[a[0].0], name: x.name.clone(), site: x.site.clone(), attack: true, won: false, why: 0, first: 0 });
         let b = suggest(&t, &i, &g, &r, &rt, &maps()); assert_ne!(a[0].0, b[0].0); assert_ne!(t[b[0].0].site, x.site);
         g.rounds.clear(); rt.mine.insert(i[a[2].0], Rate { up: 9, down: 0 }); assert_eq!(suggest(&t, &i, &g, &r, &rt, &maps())[0].0, a[2].0);
+    }
+    #[test] fn a_missed_round_can_be_fixed() {
+        let mut g = Game { first_attack: true, ..Default::default() }; for _ in 0..7 { g.fix(true, true); } for _ in 0..5 { g.fix(false, true); } assert_eq!((g.score(), g.attacking()), ((7, 5), false)); assert!(g.rounds.iter().all(|r| r.attack));
+        assert!(g.fix(false, false).is_some()); assert_eq!((g.score(), g.attacking()), ((7, 4), true)); assert!(g.fix(true, true).is_none() && g.score() == (8, 4)); let mut e = Game::default(); assert!(e.fix(true, false).is_none()); for _ in 0..20 { g.fix(true, true); } assert!(g.over() && g.score().0 == 13);
+        use plan::stage; assert!(stage(&Game::default()).0.contains("First half")); let mut p = Game::default(); assert!(stage(&p).1.contains("Pistol")); p.fix(false, true); assert!(stage(&p).1.contains("lost pistol"));
     }
     #[test] fn sides_and_end() {
         let mut g = Game { first_attack: true, ..Default::default() }; let r = |won| Round { tactic: 0, name: "p".into(), site: "A".into(), attack: true, won, why: 1, first: 2 };

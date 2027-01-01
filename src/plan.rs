@@ -17,6 +17,18 @@ pub fn advice(a: &[usize]) -> String {
     let s = if t.controllers == 0 { if left == 0 { "No controller. I'll plan without real smokes, so we go slower." } else { "Nobody smokes yet. Take a controller." } } else if t.duelists == 0 { if left == 0 { "No duelist. Fine, we go in as pairs." } else { "Who goes in first? Take a duelist." } } else if t.scans + t.flashes == 0 || t.initiators == 0 { if left == 0 { "No initiator, so we clear corners by hand." } else { "Someone has to find them. Take an initiator." } } else if t.sentinels == 0 { if left == 0 { "No sentinel. Everyone watches the flank." } else { "A sentinel would watch our back." } } else if left == 0 { "Good mix! Every job is covered." } else { "Nice so far. Now take whoever you play best." };
     if left == 0 { s.into() } else { format!("{s} {left} to go.") }
 }
+/// Which half this is, and what's special about the round that comes now.
+pub fn stage(g: &Game) -> (String, &'static str) {
+    let n = g.rounds.len(); let half = match n { 0..12 => format!("First half, round {} of 12", n + 1), 12..24 => format!("Second half, round {} of 12", n - 11), _ => "Overtime".into() };
+    (half, match n { 0 | 12 => "Pistol round. Stay close and trade.", 1 | 13 => if g.rounds[n - 1].won { "We won pistol. Play it safe, don't give them guns." } else { "We lost pistol. Save together or force together." }, 11 | 23 => "Last round of the half. Spend everything.", _ => "" })
+}
+/// What the moment asks for: quick plans on pistols and saves, patience with a lead in weapons.
+pub fn moment(t: &Tactic, g: &Game) -> i32 {
+    let s = format!("{} {}", t.name, t.idea).to_lowercase(); let has = |w: &[&str]| w.iter().any(|w| s.contains(w)); let n = g.rounds.len();
+    match n { 0 | 12 => if has(&["fast", "rush", "wave", "stack", "three", "heavy"]) { 12 } else if has(&["slow", "patient"]) { -8 } else { 0 }, 1 | 13 if !g.rounds[n - 1].won => if has(&["fast", "rush", "stack", "surprise", "push"]) { 12 } else { 0 }, 1 | 13 => if has(&["default", "slow", "patient", "2-1-2", "anchor", "crossfire"]) { 9 } else { 0 }, _ => 0 }
+}
+/// Finds agents from the first letters of a name, so a team can be typed. Gives back the one meant, once it's clear.
+pub fn typed(s: &str, taken: &[usize]) -> Result<Option<usize>, ()> { let plain = |n: &str| n.to_lowercase().replace('/', ""); let v: Vec<usize> = agents().iter().enumerate().filter(|(i, a)| !taken.contains(i) && (plain(a.name).starts_with(s) || s == "kj" && a.name == "Killjoy")).map(|x| x.0).collect(); match v.len() { 0 => Err(()), 1 => Ok(Some(v[0])), _ => Ok(None) } }
 /// How well a built-in tactic suits a team, from what its name and idea say it is.
 pub fn taste(t: &Tactic, m: &Map, a: &[usize; 5]) -> i32 {
     let q = team(a); let s = format!("{} {}", t.name, t.idea).to_lowercase(); let has = |w: &[&str]| w.iter().any(|w| s.contains(w)); let mut v = 0;
@@ -94,6 +106,7 @@ mod tests {
         for t in &ts { let p = tailor(t, &m[t.map], &a); for (k, n) in [(0, "Raze"), (1, "Breach"), (2, "Viper"), (3, "Cypher"), (4, "Skye")] { let mut b = a; b[k] = who([n; 5])[0]; let q = tailor(t, &m[t.map], &b); let texts = |p: &Tactic| p.slots.iter().map(|s| s.text.clone()).collect::<Vec<_>>(); let changed = texts(&p).iter().filter(|x| !texts(&q).contains(x)).count(); assert!(changed >= 2, "{} {n}: {:?}", p.name, texts(&q)); all += 1; more += (changed >= 3) as i32; } }
         println!("{more} of {all} change three jobs or more");
     }
+    #[test] fn names_can_be_typed() { let a = agents(); let n = |s: &str, t: &[usize]| typed(s, t).ok().flatten().map(|i| a[i].name); assert_eq!(n("s", &[]), None); assert_eq!(n("so", &[]), Some("Sova")); assert_eq!(n("kay", &[]), Some("KAY/O")); assert_eq!(n("kj", &[]), Some("Killjoy")); assert!(typed("zz", &[]).is_err()); assert!(typed("so", &who(["Sova"; 5])).is_err()); }
     #[test] fn advice_sees_what_is_missing() { assert!(advice(&[]).contains("first pick is you")); assert!(advice(&who(["Jett", "Raze", "Sova", "Sage", "Cypher"])).contains("No controller")); assert!(advice(&who(["Jett", "Omen", "Sova", "Sage", "Cypher"])).contains("Good mix")); }
     #[test] #[ignore] fn show() { let m = maps(); let ts = built(&m); for a in [["Neon", "Sova", "Omen", "Chamber", "Yoru"], ["Neon", "Breach", "Omen", "Chamber", "Yoru"], ["Jett", "Reyna", "Sage", "Cypher", "Phoenix"], ["Raze", "Skye", "Viper", "Harbor", "Killjoy"]] { for t in ts.iter().filter(|t| m[t.map].name == "Haven") { let p = tailor(t, &m[t.map], &who(a)); println!("\n{} / {} / taste {}\n  {}\n  {:?}", p.name, a.join(" "), taste(t, &m[t.map], &who(a)), p.idea, p.steps); for s in &p.slots { println!("   {} {:9} {}", s.role, agents()[s.agent.unwrap()].name, s.text); } } } }
 }
