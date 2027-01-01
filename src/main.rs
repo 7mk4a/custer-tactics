@@ -74,6 +74,9 @@ const ENOUGH: u32 = 5;
 fn proven(r: &Rate) -> bool { r.up + r.down >= ENOUGH && r.up * 2 > r.up + r.down }
 /// The win rate you can count on: 6 of 6 doesn't beat 70 of 90. Lower end of the 98% Wilson interval.
 fn sure(r: &Rate) -> f32 { let n = (r.up + r.down) as f32; if n == 0.0 { return 0.0; } let (p, z) = (r.up as f32 / n, 2.33f32); let q = z * z / n; (p + q / 2.0 - z * (p * (1.0 - p) / n + q / (4.0 * n)).sqrt()) / (1.0 + q) }
+/// 128 random bits from Windows: the key that says which public tactics are yours.
+fn secret() -> String { let mut b = [0u8; 16]; if unsafe { RtlGenRandom(b.as_mut_ptr(), 16) } == 0 { std::process::abort(); } b.iter().map(|x| format!("{x:02x}")).collect() }
+#[link(name = "advapi32")] unsafe extern "system" { #[link_name = "SystemFunction036"] fn RtlGenRandom(to: *mut u8, n: u32) -> u8; }
 static mut A: Option<App> = None;
 fn app() -> &'static mut App { unsafe { A.as_mut().unwrap() } }
 const IDJ: [usize; 5] = [0, 1, 2, 3, 4];
@@ -460,7 +463,13 @@ impl App {
     // ---- community ----
     /// Why a tactic can't go public yet.
     fn unfit(&self, t: &Tactic) -> Option<String> { if let Some(w) = check(t, &self.maps) { return Some(w.into()); } let w = twin(t, &self.maps); self.ts.iter().find(|x| x.origin != Origin::Mine && x.map == t.map && x.attack == t.attack && twin(x, &self.maps) == w).map(|x| format!("It's the same plan as {}. Change what the players do.", x.name)) }
-    fn spawn(&mut self, f: impl FnOnce(&str, &str) -> Vec<News> + Send + 'static) { let (s, k, tx, w) = (self.cfg.server.clone(), self.cfg.key.clone(), self.net.0.clone(), self.wnd as isize); std::thread::spawn(move || { for n in f(&s, &k) { let _ = tx.send(n); } unsafe { PostMessageW(w as _, NETMSG, 0, 0); } }); }
+    /// Your key for the server in Settings. Every other server gets a key of its own, so none of them can act as you on this one.
+    fn key(&self) -> String {
+        let s = self.cfg.server.trim().trim_end_matches('/').to_lowercase(); if s == HOME.trim() { return self.cfg.key.clone(); }
+        let mut f = std::fs::read_to_string(self.file("servers.txt")).unwrap_or_default(); if let Some(k) = f.lines().filter_map(|l| l.split_once('|')).find(|(k, a)| *a == s && k.len() == 32) { return k.0.into(); }
+        let k = secret(); f += &format!("{k}|{s}\n"); self.write("servers.txt", &f); k
+    }
+    fn spawn(&mut self, f: impl FnOnce(&str, &str) -> Vec<News> + Send + 'static) { let (s, k, tx, w) = (self.cfg.server.clone(), self.key(), self.net.0.clone(), self.wnd as isize); std::thread::spawn(move || { for n in f(&s, &k) { let _ = tx.send(n); } unsafe { PostMessageW(w as _, NETMSG, 0, 0); } }); }
     fn sync(&mut self) {
         let s = self.cfg.server.trim().trim_end_matches('/').to_string(); self.cfg.server = s.clone(); self.save_cfg(); if s.is_empty() { self.note = "Add a community server in Settings first.".into(); return; } if !net::ok_address(&s) { self.note = "The address needs to start with https://".into(); return; } if self.busy { return; }
         self.busy = true; self.synced = true; let mine: Vec<(String, String, u64)> = self.ts.iter().zip(&self.ids).filter(|(t, i)| t.origin == Origin::Mine && t.public && !self.online.contains(i)).map(|(t, i)| (t.name.clone(), write_tactic(t, &self.maps), *i)).collect(); let r = (self.cfg.v[8] == 1).then(|| Ratings::write(&self.rates.mine, self.cfg.who));
@@ -473,7 +482,7 @@ impl App {
     /// Opens the sign-in page in the browser and waits for the server to know this PC.
     fn sign_in(&mut self) {
         if !self.code.is_empty() { self.web(&self.link); return; } if self.cfg.server.is_empty() { self.note = "Add a community server first.".into(); return; } self.note = "Opening your browser...".into();
-        let (s, k, tx, w) = (self.cfg.server.clone(), self.cfg.key.clone(), self.net.0.clone(), self.wnd as isize); std::thread::spawn(move || { let say = |n: News| { let _ = tx.send(n); unsafe { PostMessageW(w as _, NETMSG, 0, 0); } }; let u = format!("{s}/v1/signin"); let (c, b) = net::ask("POST", &u, &k, "", 4096); let b = String::from_utf8_lossy(&b).into_owned(); let p: Vec<&str> = b.trim().split('|').collect();
+        let (s, k, tx, w) = (self.cfg.server.clone(), self.key(), self.net.0.clone(), self.wnd as isize); std::thread::spawn(move || { let say = |n: News| { let _ = tx.send(n); unsafe { PostMessageW(w as _, NETMSG, 0, 0); } }; let u = format!("{s}/v1/signin"); let (c, b) = net::ask("POST", &u, &k, "", 4096); let b = String::from_utf8_lossy(&b).into_owned(); let p: Vec<&str> = b.trim().split('|').collect();
             if c != 200 || p.len() != 3 || !p[1].bytes().all(|c| c.is_ascii_alphanumeric() || c == b'.' || c == b'-') { return say(if c == 404 { News::Acct("-".into()) } else { News::Said("Couldn't reach the server. Try again in a minute.".into()) }); } say(News::Link(p[1].into(), p[2].into()));
             for _ in 0..190 { std::thread::sleep(std::time::Duration::from_secs(3)); let (c, b) = net::ask("GET", &u, &k, "", 4096); let a = account(&b); if c == 200 && !a.is_empty() { return say(News::Acct(a)); } } say(News::Link(String::new(), String::new())); });
     }
@@ -626,7 +635,7 @@ pub fn run() { unsafe {
     gfx::start(); let inst = GetModuleHandleW(null()); let maps = maps(); let agents = agents(); let ts = parse_tactics(include_str!("tactics.txt"), &maps, Origin::BuiltIn); let ids = ts.iter().map(|t| id(t, &maps)).collect(); let dir = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("CusterTactics"); let _ = std::fs::create_dir_all(&dir); let rd = |n: &str| std::fs::read_to_string(dir.join(n)).unwrap_or_default();
     let mut cfg = Cfg { v: [0, 0, 1, 3, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], keys: [(MOD_ALT, 'T' as u32), (MOD_ALT, 'N' as u32), (MOD_ALT, 'W' as u32), (MOD_ALT, 'L' as u32)], who: 0, server: HOME.trim().into(), key: String::new(), acct: String::new() }; let s = rd("settings.txt"); let mut l = s.lines();
     for (i, x) in l.next().unwrap_or("").split(',').enumerate().take(NOPT) { if let Ok(n) = x.parse::<usize>() { if n < if i == 0 { 10 } else { OPTS[i].2.len() } { cfg.v[i] = n; } } } for (i, x) in l.next().unwrap_or("").split(',').enumerate().take(4) { if let Some((a, b)) = x.split_once(':') { if let (Ok(a), Ok(b)) = (a.parse::<u32>(), b.parse::<u32>()) { cfg.keys[i] = (a & 7, b & 255); } } }
-    use std::hash::{BuildHasher, Hasher}; let rnd = || std::collections::hash_map::RandomState::new().build_hasher().finish(); cfg.who = l.next().and_then(|x| u32::from_str_radix(x, 16).ok()).unwrap_or(0); if let Some(x) = l.next().map(str::trim) { if !x.is_empty() && !(x.starts_with("https://custer-tactics.") && x.ends_with(".workers.dev")) { cfg.server = if x == "-" { String::new() } else { x.into() }; } } cfg.key = l.next().unwrap_or("").trim().into(); cfg.acct = l.next().unwrap_or("").trim().into(); let new = cfg.who == 0 || cfg.key.len() != 32; if cfg.who == 0 { cfg.who = rnd() as u32 | 1; } if cfg.key.len() != 32 { cfg.key = format!("{:016x}{:016x}", rnd(), rnd()); }
+    cfg.who = l.next().and_then(|x| u32::from_str_radix(x, 16).ok()).unwrap_or(0); if let Some(x) = l.next().map(str::trim) { if !x.is_empty() && !(x.starts_with("https://custer-tactics.") && x.ends_with(".workers.dev")) { cfg.server = if x == "-" { String::new() } else { x.into() }; } } cfg.key = l.next().unwrap_or("").trim().into(); cfg.acct = l.next().unwrap_or("").trim().into(); let new = cfg.who == 0 || cfg.key.len() != 32; if cfg.who == 0 { cfg.who = u32::from_str_radix(&secret()[..8], 16).unwrap_or(0) | 1; } if cfg.key.len() != 32 { cfg.key = secret(); }
     let mut games = read_games(&rd("games.txt"), &maps, agents.len()); if games.is_empty() { let m = maps.iter().position(|m| m.name == "Haven").unwrap(); let c = comp("Haven").0.map(|n| agents.iter().position(|a| a.name == n).unwrap()); games.push(Game { map: m, agents: c, me: 0, first_attack: true, rounds: vec![] }); }
     let mut rates = Ratings::default(); if let Some((_, m)) = Ratings::read(&rd("ratings.txt")).pop() { rates.mine = m; } rates.others = Ratings::read(&rd("community.txt")).into_iter().collect(); let stars = rd("stars.txt").lines().filter_map(|l| u64::from_str_radix(l, 16).ok()).collect();
     let ed = Tactic { map: games.last().unwrap().map, attack: true, site: "A".into(), name: String::new(), idea: String::new(), origin: Origin::Mine, slots: vec![], items: vec![], steps: vec![], tag: 0, author: String::new(), public: false };

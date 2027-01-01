@@ -107,6 +107,8 @@ const say = (code, s, type = "text/plain") => new Response(s, { status: code, he
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const TABLES = ["CREATE TABLE IF NOT EXISTS tactics (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, owner TEXT NOT NULL, text TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)", "CREATE INDEX IF NOT EXISTS by_owner ON tactics (owner)", "CREATE TABLE IF NOT EXISTS reports (id TEXT, owner TEXT, PRIMARY KEY (id, owner)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS votes (owner TEXT, tactic TEXT, up INTEGER, down INTEGER, PRIMARY KEY (owner, tactic)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS totals (tactic TEXT PRIMARY KEY, up INTEGER, down INTEGER) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS page (k INTEGER PRIMARY KEY, body TEXT, at INTEGER, stale INTEGER)", "CREATE TABLE IF NOT EXISTS twins (twin TEXT PRIMARY KEY, id TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS twin_id ON twins (id)", "CREATE TABLE IF NOT EXISTS accounts (owner TEXT PRIMARY KEY, via TEXT, name TEXT, day INTEGER DEFAULT 0, made INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, banned INTEGER DEFAULT 0) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS keys (key TEXT PRIMARY KEY, owner TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS key_owner ON keys (owner)"];
 let ready = false, seen = { body: "", at: 0 }; const hits = new Map();
+/** Reads what was sent, and stops as soon as it's over the limit, whatever its length header says. */
+async function read(req, max) { if (!req.body) return ""; const r = req.body.getReader(), b = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) { await r.cancel(); return null; } b.push(value); } return new TextDecoder().decode(await new Blob(b).arrayBuffer()); }
 /** A rough limit per address. It's only kept in memory. */
 function tooMany(ip, now, cost) { if (hits.size > 5000) hits.clear(); const h = hits.get(ip); if (!h || now - h[0] >= 60000) { hits.set(ip, [now, cost]); return false; } h[1] += cost; return h[1] > 60; }
 const stale = (db, k) => db.prepare("UPDATE page SET stale = MAX(stale, ?) WHERE k = 1").bind(k);
@@ -159,7 +161,7 @@ async function signin(req, env, url, now) {
     return leaf(200, "Sign in to Custer Tactics", `<p>Does your app show this code?</p><p class="c">${await short(t)}</p><p>If it doesn't, or someone sent you this link, close this page.</p><form method="post" action="/signin"><input type="hidden" name="t" value="${safe(t)}">${on.map(k => `<button name="p" value="${k}">Yes, continue with ${WAYS[k].name}</button>`).join("")}</form><small>We only get your account's number, name and age. No email, no password, no posting. Your name shows on the tactics you publish.</small>`, { "Set-Cookie": `__Host-custer=${c}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600` });
   }
   if (req.method === "POST" && url.pathname === "/signin") {
-    if (req.headers.get("Origin") !== url.origin) return again("Open this from the app."); const f = new URLSearchParams((await req.text()).slice(0, 2000)), t = f.get("t") ?? "", p = f.get("p") ?? "", c = cookie(req), q = await open(env, t, 3, now); if (!q || !c || !on.includes(p)) return again();
+    if (req.headers.get("Origin") !== url.origin) return again("Open this from the app."); const f = new URLSearchParams(await read(req, 2000) ?? ""), t = f.get("t") ?? "", p = f.get("p") ?? "", c = cookie(req), q = await open(env, t, 3, now); if (!q || !c || !on.includes(p)) return again();
     const s = `${q[0]}.${q[1]}.${p}.${(await sha(c)).slice(0, 32)}`; return new Response(null, { status: 303, headers: { Location: WAYS[p].go + new URLSearchParams({ client_id: WAYS[p].id(env), redirect_uri: url.origin + "/signin/back", state: `${s}.${await sign(env, s)}` }), "Cache-Control": "no-store" } });
   }
   if (req.method === "GET" && url.pathname === "/signin/back") {
@@ -180,13 +182,13 @@ async function answer(req, env) {
   const url = new URL(req.url), at = url.pathname, how = req.method, db = env.DB, now = Date.now();
   if (how === "GET" && at === "/") return say(200, db ? "Custer Tactics community server\n" : "Almost there: add a D1 database binding named DB to this Worker.\n");
   if (how === "GET" && at === "/privacy") return say(200, PRIVACY);
-  if (how === "GET" && at === "/admin") return say(200, ADMIN, "text/html");
+  if (how === "GET" && at === "/admin") { const n = crypto.randomUUID(), r = say(200, ADMIN.replace("<script>", `<script nonce="${n}">`), "text/html"); r.headers.set("X-Frame-Options", "DENY"); r.headers.set("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${n}'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`); return r; }
   if (!db) return say(503, "The database isn't connected yet.\n");
   if (tooMany(req.headers.get("CF-Connecting-IP") ?? "", now, how === "GET" ? 1 : 2)) return say(429, "Too many requests. Wait a minute.\n");
   if (at === "/signin" || at.startsWith("/signin/")) return signin(req, env, url, now);
   const key = req.headers.get("X-Custer-Key") ?? "", word = req.headers.get("X-Admin-Key") ?? ""; const boss = async s => !!env.ADMIN_KEY && !!s && await sha(s) === await sha(env.ADMIN_KEY);
   if (at.startsWith("/v1/admin")) { if (!await boss(word)) return say(403, "Wrong admin key.\n"); } else if (!/^[0-9a-f]{32}$/i.test(key)) return say(401, "Open this address from the Custer Tactics app.\n");
-  if (Number(req.headers.get("Content-Length") ?? 0) > 131072) return say(413, "Too large.\n"); const text = how === "GET" ? "" : await req.text(); if (text.length > 131072) return say(413, "Too large.\n");
+  if (Number(req.headers.get("Content-Length") ?? 0) > 131072) return say(413, "Too large.\n"); const text = how === "GET" ? "" : await read(req, 131072); if (text === null) return say(413, "Too large.\n");
   await tables(db);
   if (how !== "GET") seen = { body: "", at: 0 };
   const last = at.slice(at.lastIndexOf("/") + 1).toLowerCase(), i = /^[0-9a-f]{1,16}$/.test(last) ? last.padStart(16, "0") : "";
