@@ -109,3 +109,6 @@ Needs Rust with the `x86_64-pc-windows-gnu` target and mingw-w64. Run `./build.s
 ## Credits
 - **Ahmed Wael** ([7mk4a](https://github.com/7mk4a)): the idea, Coach Custer, direction and testing.
 - **Claude**, by Anthropic: code, tactics and design.
+
+## Website
+`site/src` is the website and `python3 site/build.py` builds it: `site/public` goes online, `site/preview.html` is the same page in one file. The plans on it come from the app, see `site_plans` in `src/plan.rs`. The tip section stays hidden until `TIP` in `build.py` has an address.

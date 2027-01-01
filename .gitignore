@@ -4,3 +4,4 @@ target/
 __pycache__/
 community.txt
 test/h.sh
+site/preview.html
