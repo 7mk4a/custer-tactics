@@ -107,7 +107,7 @@ export function ratings(src) {
 // ---- the server ----
 const say = (code, s, type = "text/plain") => new Response(s, { status: code, headers: { "Content-Type": type + "; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
-const TABLES = ["CREATE TABLE IF NOT EXISTS tactics (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, owner TEXT NOT NULL, text TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)", "CREATE INDEX IF NOT EXISTS by_owner ON tactics (owner)", "CREATE TABLE IF NOT EXISTS reports (id TEXT, owner TEXT, PRIMARY KEY (id, owner)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS votes (owner TEXT, tactic TEXT, up INTEGER, down INTEGER, PRIMARY KEY (owner, tactic)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS totals (tactic TEXT PRIMARY KEY, up INTEGER, down INTEGER) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS page (k INTEGER PRIMARY KEY, body TEXT, at INTEGER, stale INTEGER)", "CREATE TABLE IF NOT EXISTS twins (twin TEXT PRIMARY KEY, id TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS twin_id ON twins (id)", "CREATE TABLE IF NOT EXISTS accounts (owner TEXT PRIMARY KEY, via TEXT, name TEXT, day INTEGER DEFAULT 0, made INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, banned INTEGER DEFAULT 0) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS keys (key TEXT PRIMARY KEY, owner TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS key_owner ON keys (owner)"];
+const TABLES = ["CREATE TABLE IF NOT EXISTS tactics (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, owner TEXT NOT NULL, text TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)", "CREATE INDEX IF NOT EXISTS by_owner ON tactics (owner)", "CREATE TABLE IF NOT EXISTS reports (id TEXT, owner TEXT, PRIMARY KEY (id, owner)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS votes (owner TEXT, tactic TEXT, up INTEGER, down INTEGER, PRIMARY KEY (owner, tactic)) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS totals (tactic TEXT PRIMARY KEY, up INTEGER, down INTEGER) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS page (k INTEGER PRIMARY KEY, body TEXT, at INTEGER, stale INTEGER)", "CREATE TABLE IF NOT EXISTS twins (twin TEXT PRIMARY KEY, id TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS twin_id ON twins (id)", "CREATE TABLE IF NOT EXISTS accounts (owner TEXT PRIMARY KEY, via TEXT, name TEXT, day INTEGER DEFAULT 0, made INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, banned INTEGER DEFAULT 0) WITHOUT ROWID", "CREATE TABLE IF NOT EXISTS keys (key TEXT PRIMARY KEY, owner TEXT) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS key_owner ON keys (owner)", "CREATE TABLE IF NOT EXISTS marks (tactic TEXT, owner TEXT, n INTEGER, PRIMARY KEY (tactic, owner)) WITHOUT ROWID", "CREATE INDEX IF NOT EXISTS mark_owner ON marks (owner)", "CREATE TABLE IF NOT EXISTS marked (owner TEXT PRIMARY KEY, day INTEGER, n INTEGER) WITHOUT ROWID"];
 let ready = false, seen = { body: "", at: 0 }; const hits = new Map();
 /** Reads what was sent, and stops as soon as it's over the limit, whatever its length header says. */
 async function read(req, max) { if (!req.body) return ""; const r = req.body.getReader(), b = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) { await r.cancel(); return null; } b.push(value); } return new TextDecoder().decode(await new Blob(b).arrayBuffer()); }
@@ -119,12 +119,22 @@ async function page(db, now) {
   if (seen.body && now - seen.at < 15000) return seen.body;
   const p = await db.prepare("SELECT body, at, stale FROM page WHERE k = 1").first(); let text = p?.body;
   if (!p || p.stale === 2 || (p.stale === 1 && now - p.at > 300000)) {
-    const [v, t] = await db.batch([db.prepare("SELECT tactic, up, down FROM totals WHERE up + down > 0 ORDER BY tactic LIMIT 5000"), db.prepare("SELECT text FROM tactics WHERE hidden = 0 ORDER BY n DESC LIMIT 1000")]);
-    text = `W|ffffffff\nN|${now.toString(36)}\n` + v.results.map(r => `V|${r.tactic}|${r.up}|${r.down}\n`).join("") + "---\n"; let size = text.length;
+    const [v, t, k] = await db.batch([db.prepare("SELECT tactic, up, down FROM totals WHERE up + down > 0 ORDER BY tactic LIMIT 5000"), db.prepare("SELECT text FROM tactics WHERE hidden = 0 ORDER BY n DESC LIMIT 1000"), db.prepare("SELECT tactic, SUM(n) AS s, COUNT(*) AS c FROM marks GROUP BY tactic LIMIT 5000")]);
+    text = `W|ffffffff\nN|${now.toString(36)}\n` + v.results.map(r => `V|${r.tactic}|${r.up}|${r.down}\n`).join("") + k.results.map(stars).join("") + "---\n"; let size = text.length;
     for (const r of t.results) { size += new TextEncoder().encode(r.text).length; if (size > 1800000) break; text += r.text; }
     await db.prepare("INSERT OR REPLACE INTO page (k, body, at, stale) VALUES (1, ?, ?, 0)").bind(text, now).run();
   }
   seen = { body: text, at: now }; return text;
+}
+const stars = r => `M|${r.tactic}|${r.s}|${r.c}\n`;
+/** One to five stars per person and tactic, 0 takes them back. Answers with the new totals, or nothing when it's too much for a day. */
+async function mark(db, me, text, day) {
+  const m = new Map(); for (const l of text.split("\n").slice(0, 501)) { const p = l.trim().split("|"); if (p.length === 3 && p[0] === "M" && /^[0-9a-f]{1,16}$/i.test(p[1]) && /^[0-5]$/.test(p[2])) m.set(p[1].toLowerCase().padStart(16, "0"), Number(p[2])); } if (!m.size) return "";
+  const ids = JSON.stringify([...m.keys()]), [own, had, used] = await db.batch([db.prepare("SELECT id FROM tactics WHERE owner = ?1 AND id IN (SELECT value FROM json_each(?2))").bind(me, ids), db.prepare("SELECT tactic, n FROM marks WHERE owner = ?").bind(me), db.prepare("SELECT day, n FROM marked WHERE owner = ?").bind(me)]);
+  for (const r of own.results) m.delete(r.id); const old = new Map(had.results.map(r => [r.tactic, r.n])), set = [], gone = []; for (const [k, n] of m) { if (n && old.get(k) !== n) set.push([k, n]); else if (!n && old.has(k)) gone.push(k); }
+  const many = set.length + gone.length, u = used.results[0], today = u?.day === day ? u.n : 0; if (today + many > 600 || old.size + set.length > 2000) return null;
+  if (many) await db.batch([db.prepare("INSERT OR REPLACE INTO marks (tactic, owner, n) SELECT value ->> 0, ?1, value ->> 1 FROM json_each(?2)").bind(me, JSON.stringify(set)), db.prepare("DELETE FROM marks WHERE owner = ?1 AND tactic IN (SELECT value FROM json_each(?2))").bind(me, JSON.stringify(gone)), db.prepare("INSERT OR REPLACE INTO marked (owner, day, n) VALUES (?, ?, ?)").bind(me, day, today + many), stale(db, 2)]);
+  const now = new Map((await db.prepare("SELECT tactic, SUM(n) AS s, COUNT(*) AS c FROM marks WHERE tactic IN (SELECT value FROM json_each(?)) GROUP BY tactic").bind(ids).all()).results.map(r => [r.tactic, r])); return [...m.keys()].map(k => stars(now.get(k) ?? { tactic: k, s: 0, c: 0 })).join("") || "\n";
 }
 async function rate(db, me, m) {
   const old = new Map((await db.prepare("SELECT tactic, up, down FROM votes WHERE owner = ?").bind(me).all()).results.map(r => [r.tactic, [r.up, r.down]])); const set = [], gone = [], diff = [];
@@ -134,11 +144,11 @@ async function rate(db, me, m) {
   await db.batch([db.prepare("INSERT OR REPLACE INTO votes (owner, tactic, up, down) SELECT ?1, value ->> 0, value ->> 1, value ->> 2 FROM json_each(?2)").bind(me, JSON.stringify(set)), db.prepare("DELETE FROM votes WHERE owner = ?1 AND tactic IN (SELECT value FROM json_each(?2))").bind(me, JSON.stringify(gone)),
     db.prepare("INSERT INTO totals (tactic, up, down) SELECT value ->> 0, value ->> 1, value ->> 2 FROM json_each(?1) WHERE true ON CONFLICT (tactic) DO UPDATE SET up = up + excluded.up, down = down + excluded.down").bind(JSON.stringify(diff)), stale(db, 1)]); return true;
 }
-const drop = (db, i) => db.batch([db.prepare("DELETE FROM tactics WHERE id = ?").bind(i), db.prepare("DELETE FROM twins WHERE id = ?").bind(i), db.prepare("DELETE FROM reports WHERE id = ?").bind(i), stale(db, 2)]);
+const drop = (db, i) => db.batch([db.prepare("DELETE FROM tactics WHERE id = ?").bind(i), db.prepare("DELETE FROM twins WHERE id = ?").bind(i), db.prepare("DELETE FROM reports WHERE id = ?").bind(i), db.prepare("DELETE FROM marks WHERE tactic = ?").bind(i), stale(db, 2)]);
 const show = (db, i, hidden) => db.batch([db.prepare("UPDATE tactics SET hidden = ? WHERE id = ?").bind(hidden, i), ...(hidden ? [] : [db.prepare("DELETE FROM reports WHERE id = ?").bind(i)]), stale(db, 2)]);
 
 /** Takes everything someone published off the server. */
-const clear = (db, me) => [db.prepare("DELETE FROM reports WHERE owner = ?1 OR id IN (SELECT id FROM tactics WHERE owner = ?1)").bind(me), db.prepare("DELETE FROM twins WHERE id IN (SELECT id FROM tactics WHERE owner = ?)").bind(me), db.prepare("DELETE FROM tactics WHERE owner = ?").bind(me), stale(db, 2)];
+const clear = (db, me) => [db.prepare("DELETE FROM marks WHERE owner = ?1 OR tactic IN (SELECT id FROM tactics WHERE owner = ?1)").bind(me), db.prepare("DELETE FROM reports WHERE owner = ?1 OR id IN (SELECT id FROM tactics WHERE owner = ?1)").bind(me), db.prepare("DELETE FROM twins WHERE id IN (SELECT id FROM tactics WHERE owner = ?)").bind(me), db.prepare("DELETE FROM tactics WHERE owner = ?").bind(me), stale(db, 2)];
 
 // ---- sign-in ----
 // The app asks for a link and shows a short code. The page shows the same code, so nobody can be tricked into
@@ -217,6 +227,7 @@ async function answer(req, env) {
     await db.batch([db.prepare("INSERT OR IGNORE INTO tactics (id, owner, text) VALUES (?, ?, ?)").bind(code, me, text1), db.prepare("INSERT OR IGNORE INTO twins (twin, id) VALUES (?, ?)").bind(twn, code), stale(db, 2), ...(acct ? [used("made")] : [])]); return say(200, "Published.\n");
   }
   if (how === "POST" && at === "/v1/ratings") { const m = ratings(text); if (!m) return say(400, "No ratings found.\n"); if (m.size > 500) return say(400, "Too many ratings.\n"); if (today.sent >= 20) return say(403, "That's enough for today.\n"); if (await rate(db, me, m) && acct) await used("sent").run(); return say(200, "Saved.\n"); }
+  if (how === "POST" && at === "/v1/marks") { const s = await mark(db, me, text, day); return s === null ? say(403, "That's enough for today.\n") : s ? say(200, s) : say(400, "No stars found.\n"); }
   if (how === "DELETE" && at === "/v1/me") { await rate(db, me, new Map()); await db.batch([...clear(db, me), db.prepare("DELETE FROM keys WHERE owner = ?1 OR key = ?2").bind(me, mine), db.prepare("DELETE FROM accounts WHERE owner = ? AND banned = 0").bind(me)]); return say(200, "Deleted.\n"); }
   if (how === "DELETE" && at.startsWith("/v1/tactics/")) { const was = i && await db.prepare("SELECT owner FROM tactics WHERE id = ?").bind(i).first(); if (!was) return say(200, "Already gone.\n"); if (was.owner !== me && !await boss(text.trim())) return say(403, "That isn't yours.\n"); await drop(db, i); return say(200, "Now private.\n"); }
   if (how === "POST" && at.startsWith("/v1/report/")) {
@@ -229,6 +240,7 @@ const PRIVACY = `Custer Tactics community server: what is kept
 
 - The tactics you make public, with the author name you typed.
 - Your wins and losses per plan, if sharing ratings is on.
+- The stars you give to tactics.
 - Which tactics you reported.
 - If you sign in: your Discord or GitHub name, which shows on the tactics you publish, a code made from your account number, and how much you sent today. We also see how old the account is, once, to keep spam out.
 - A code made from a random key on your PC, so the server knows which data is yours.
